@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon-light.svg?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/favicon-180.png">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="report-date" content="2026-12-07">
+<title>文献速递 · 容错量子计算与超导量子计算机仿真</title>
+<style>
+  :root {
+    --page: #fbfaf6;
+    --sheet: #ffffff;
+    --ink: #181818;
+    --muted: #303030;
+    --faint: #3f3f3f;
+    --rule: #d9d5ca;
+    --rule-strong: #b5b0a4;
+    --blue: #1f4fd1;
+    --blue-bg: #e9efff;
+    --orange: #c2410c;
+    --orange-bg: #fff0e6;
+    --green: #087a5b;
+    --green-bg: #e3f6ee;
+    --purple: #6d45c7;
+    --purple-bg: #f0eaff;
+    --amber: #8a5200;
+    --amber-bg: #fff3d6;
+    --pink: #b3266e;
+    --pink-bg: #fde8f2;
+    --teal: #0e7490;
+    --teal-bg: #e2f5f8;
+    --red: #c62828;
+    --red-bg: #fdeaea;
+    --sans: "Noto Sans SC", "Source Han Sans SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+    --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+    --mono: "Cascadia Code", "Consolas", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font-family: var(--sans); font-size: 16px; line-height: 1.8;
+    font-weight: 400; -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  ::selection { background: #d9e4ff; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+
+  /* header */
+  .masthead { background: var(--sheet); border-bottom: 1px solid var(--rule); }
+  .masthead .wrap { padding: 18px 0 20px; }
+  .topline { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .topline .date { font-family: var(--mono); font-size: 13px; color: var(--muted); letter-spacing: .01em; }
+  .tools { display: flex; gap: 8px; }
+  .tool { border: 1px solid var(--rule); background: #fff; color: var(--blue); border-radius: 4px; padding: 5px 10px; font-size: 13px; }
+  .tool:hover { border-color: var(--blue); background: var(--blue-bg); }
+  .title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 26px; margin-top: 13px; }
+  h1 { margin: 0; font-family: var(--serif); font-size: clamp(36px, 4.6vw, 44px); line-height: 1.12; font-weight: 700; letter-spacing: .08em; color: #111; }
+  .subtitle { margin: 8px 0 0; font-size: clamp(19px, 2.4vw, 23px); line-height: 1.45; color: var(--ink); font-weight: 650; }
+  .subtitle::after { content: ""; display: block; width: 58px; height: 4px; margin-top: 11px; background: linear-gradient(90deg, var(--orange), var(--amber)); }
+  .issue { text-align: right; flex: none; }
+  .issue-date { font-family: var(--mono); font-size: 14px; color: var(--ink); }
+  .issue-counts { margin-top: 4px; font-size: 13px; color: var(--muted); }
+  .issue-counts b { color: var(--red); font-weight: 700; }
+
+  /* source coverage */
+  .coverage { margin-top: 18px; border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; }
+  .coverage > summary { cursor: pointer; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 8px 11px; background: var(--blue-bg); color: var(--blue); font-size: 13px; font-weight: 700; list-style: none; }
+  .coverage > summary::-webkit-details-marker { display: none; }
+  .coverage > summary:hover { background: #dfe8ff; }
+  .coverage[open] > summary { border-bottom: 1px solid #cfd9f7; }
+  .coverage .nums { color: var(--ink); font-weight: 500; }
+  .coverage-body { max-height: 430px; overflow: auto; }
+  .coverage-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .coverage-table th { text-align: left; padding: 6px 11px; background: #faf9f4; color: var(--label, #333); font-size: 11.5px; font-weight: 650; letter-spacing: .08em; border-bottom: 1px solid var(--rule); }
+  .coverage-table td { padding: 7px 11px; border-bottom: 1px solid #ece8de; color: var(--ink); }
+  .coverage-table tr:last-child td { border-bottom: 0; }
+  .coverage-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .coverage-table .total td { background: #faf9f4; font-weight: 650; border-top: 1px solid var(--rule); }
+  .st { display: inline-block; border-radius: 3px; padding: 1px 6px; font-size: 11px; font-weight: 650; white-space: nowrap; }
+  .st-ok { background: #e3f6ee; color: #087a5b; }
+  .st-partial { background: #fff3d6; color: #8a5200; }
+  .st-error { background: #fdeaea; color: #b3261e; }
+  .coverage-source { display: inline-flex; align-items: center; gap: 7px; }
+  .coverage-table .group td { background: #eef2ff; color: #1f3d8f; font-weight: 700; border-top: 1px solid #d7e0ff; }
+  .coverage-table .sub td:first-child { padding-left: 26px; }
+  .coverage-table .single td:first-child { padding-left: 11px; }
+  .source-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sc, var(--blue)); flex: none; }
+
+  /* keyword bar */
+  .keywordbar { position: sticky; top: 0; z-index: 20; background: rgba(251,250,246,.98); border-bottom: 1px solid var(--rule); backdrop-filter: blur(10px); }
+  .keywordbar .wrap { display: flex; align-items: center; gap: 7px; overflow-x: auto; padding: 10px 0; }
+  .kbtn { flex: none; border: 1px solid var(--tc, var(--rule)); background: var(--tbg, #fff); color: var(--tc, var(--muted)); border-radius: 999px; padding: 4px 11px; font-size: 13px; white-space: nowrap; transition: .14s ease; }
+  .kbtn:hover { filter: brightness(.96); }
+  .kbtn[aria-pressed="true"] { background: var(--tc, var(--ink)); color: #fff; border-color: var(--tc, var(--ink)); }
+  .kbtn .c { opacity: .7; margin-left: 4px; font-variant-numeric: tabular-nums; font-size: 12px; }
+  .kbtn-all { --tc: #252525; --tbg: #fff; }
+
+  /* entries */
+  .workspace { padding: 18px 0 40px; }
+  .list-head { display: flex; justify-content: space-between; gap: 18px; padding: 2px 0 12px; color: var(--muted); font-size: 12.5px; }
+  .list-head b { color: var(--ink); }
+  .entries { border-top: 2px solid var(--ink); }
+  .entry { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 22px; padding: 28px 0 26px; border-bottom: 1px solid var(--rule); scroll-margin-top: 72px; }
+  .rail { text-align: left; }
+  .no { font-family: var(--serif); font-size: 27px; line-height: 1; color: var(--imp, var(--blue)); font-weight: 700; letter-spacing: -.03em; }
+  .imp-badge { display: inline-flex; align-items: baseline; gap: 2px; margin-top: 9px; padding: 2px 7px; border-radius: 3px; background: var(--imp-bg, var(--blue-bg)); color: var(--imp, var(--blue)); font-family: var(--mono); font-size: 12px; font-weight: 700; }
+  .imp-badge .den { opacity: .7; font-weight: 500; }
+  .imp-label { display: block; margin-top: 5px; color: var(--imp, var(--muted)); font-size: 11.5px; font-weight: 650; letter-spacing: .05em; }
+  .entry-body { min-width: 0; }
+  .entry-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; color: var(--muted); font-size: 12.5px; }
+  .source-pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 3px; background: var(--sbg, var(--blue-bg)); color: var(--sc, var(--blue)); font-weight: 650; font-size: 11.5px; }
+  .entry-meta .sep { color: var(--rule-strong); }
+  .entry-meta time { font-family: var(--mono); font-size: 12.5px; }
+  .entry h2 { margin: 8px 0 0; font-family: var(--sans); font-size: clamp(23px, 2.5vw, 26px); line-height: 1.35; font-weight: 700; letter-spacing: -.015em; }
+  .entry h2 a { color: var(--ink); text-decoration: none; }
+  .entry h2 a:hover { color: var(--blue); text-decoration: underline; text-decoration-color: var(--blue); }
+  .title-zh { margin: 6px 0 0; color: var(--muted); font-size: 16px; line-height: 1.65; }
+  .authors { margin: 8px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+  .topics { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .imp-reason { margin: 8px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+  .imp-reason b { color: var(--imp, var(--blue)); font-weight: 650; }
+  .topic { display: inline-block; padding: 2px 7px; border-radius: 999px; background: var(--tbg); color: var(--tc); font-size: 11.5px; line-height: 1.55; }
+  .summary { margin: 14px 0 0; padding: 11px 13px; background: var(--imp-bg, var(--blue-bg)); border-left: 4px solid var(--imp, var(--blue)); font-size: 15px; line-height: 1.75; color: var(--ink); }
+  .summary b { color: var(--imp, var(--blue)); font-size: 11.5px; letter-spacing: .08em; margin-right: 7px; }
+  .analysis { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; margin-top: 14px; border-top: 1px solid var(--rule); }
+  .analysis > div { padding: 11px 0 10px; border-bottom: 1px solid var(--rule); }
+  .analysis > div.wide { grid-column: 1 / -1; background: var(--purple-bg); margin-top: 8px; padding: 9px 11px; border-left: 3px solid var(--purple); border-bottom: 0; }
+  .analysis h3 { margin: 0 0 4px; color: var(--muted); font-size: 11.5px; letter-spacing: .1em; font-weight: 700; text-transform: uppercase; }
+  .analysis > div.wide h3 { color: var(--purple); }
+  .analysis p { margin: 0; color: var(--ink); font-size: 14.5px; line-height: 1.75; }
+
+  /* AI review */
+  details.review { margin-top: 10px; border: 1px solid #e4c26d; border-radius: 5px; background: #fffaf0; overflow: hidden; }
+  details.review summary { cursor: pointer; padding: 8px 11px; color: #6b4300; font-size: 13.5px; font-weight: 700; list-style: none; background: #fff4d8; }
+  details.review summary::-webkit-details-marker { display: none; }
+  .review-body { padding: 8px 13px 12px; border-top: 1px solid #f0dfb4; }
+  .review-block { padding: 9px 0; border-bottom: 1px solid #f0dfb4; }
+  .review-block:last-of-type { border-bottom: 0; }
+  .review-block h3 { margin: 0 0 4px; color: #6b4300; font-size: 12.5px; letter-spacing: .08em; font-weight: 700; }
+  .review-block ul { margin: 0; padding-left: 19px; }
+  .review-block li { margin: 3px 0; color: var(--ink); font-size: 14px; line-height: 1.75; }
+  .review-meta { margin: 9px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+  @media print { details.review { break-inside: avoid; } details.review[open] .review-body { display: block; } }
+
+
+  /* floating table of contents */
+  .toc { position: fixed; z-index: 60; font-family: var(--sans); }
+  .toc-toggle { display: none; border: 1px solid var(--blue); background: #fff; color: var(--blue); padding: 7px 13px; font-size: 13px; font-weight: 650; box-shadow: 0 8px 24px -12px rgba(23,33,30,.45); cursor: grab; user-select: none; }
+  .toc-toggle:active { cursor: grabbing; }
+  .toc-toggle:hover { background: var(--blue-bg); }
+  .toc-panel { background: #fff; }
+  .toc-panel[hidden] { display: none; }
+  .toc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 11px; border-bottom: 1px solid var(--rule); color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; position: sticky; top: 0; background: #fff; z-index: 1; }
+  .toc-close { border: 0; background: transparent; color: var(--muted); font-size: 15px; line-height: 1; padding: 2px 3px; }
+  .toc-list { list-style: none; margin: 0; padding: 7px 9px 11px; counter-reset: toc; }
+  .toc-list li { counter-increment: toc; margin: 0; border-bottom: 1px solid #ece8de; }
+  .toc-list li:last-child { border-bottom: 0; }
+  .toc-list a { display: grid; grid-template-columns: 30px 1fr; gap: 8px; padding: 7px 3px; color: var(--ink); text-decoration: none; font-size: 12.5px; line-height: 1.45; }
+  .toc-list a:hover { color: var(--blue); background: var(--blue-bg); }
+  .toc-no { font-family: var(--mono); font-size: 11px; color: var(--orange); }
+
+  /* desktop: persistent left sidebar, starts open, can collapse */
+  @media (hover: hover) and (pointer: fine) {
+    body { transition: padding-left .18s ease; }
+    body.toc-open { padding-left: 264px; }
+    .toc { left: 0; top: 0; bottom: 0; width: 264px; height: 100vh; overflow: auto; background: #fff; border-right: 1px solid var(--rule); padding: 18px 13px 24px; transition: width .18s ease, padding .18s ease; }
+    .toc.collapsed { width: 0; padding: 0; border-right: 0; overflow: visible; }
+    .toc-panel { position: static; width: auto; max-height: none; border: 0; box-shadow: none; }
+    .toc.collapsed .toc-panel { display: none; }
+    .toc-head { padding: 0 2px 12px; position: static; border-bottom: 1px solid var(--rule); margin-bottom: 2px; }
+    .toc-close { font-size: 12px; border: 1px solid var(--rule); border-radius: 4px; padding: 3px 8px; }
+    .toc.collapsed .toc-toggle { display: block; position: fixed; left: 0; top: 78px; border-radius: 0 8px 8px 0; border-left: 0; padding: 8px 9px; }
+  }
+
+  /* mobile: narrow vertical floating tab */
+  @media (hover: none), (pointer: coarse) {
+    .toc { left: 0; top: auto; bottom: 18px; }
+    .toc-toggle { display: block; writing-mode: vertical-rl; text-orientation: mixed; letter-spacing: .10em; line-height: 1; padding: 9px 6px; min-height: 64px; width: 30px; font-size: 12px; border-radius: 0 7px 7px 0; box-shadow: 0 8px 24px -12px rgba(23,33,30,.5); touch-action: none; }
+    .toc.right .toc-toggle { border-radius: 7px 0 0 7px; }
+    .toc-panel { position: fixed; right: 10px; left: 10px; bottom: 58px; top: auto; width: auto; max-height: 58vh; overflow: auto; border: 1px solid var(--rule); border-radius: 7px; box-shadow: 0 24px 70px -30px rgba(23,33,30,.55); }
+  }
+  @media print { body.toc-open { padding-left: 0 !important; } .toc { display: none !important; } }
+
+  /* key nums + footer */
+
+  .keynums { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-top: 12px; }
+  .keynums .label { color: var(--muted); font-size: 11.5px; letter-spacing: .08em; margin-right: 3px; }
+  .kn { display: inline-block; border: 1px solid var(--rule); border-radius: 3px; padding: 2px 7px; font-family: var(--mono); font-size: 12px; color: var(--ink); background: #fff; }
+  .entry-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 13px; }
+  .entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-left: auto; }
+  .status-select { border: 1px solid var(--rule); background: #fff; color: var(--muted); padding: 3px 6px; font-size: 12px; border-radius: 3px; }
+  .textbtn { border: 0; background: transparent; color: var(--blue); font-size: 12.5px; padding: 2px 0; }
+  .textbtn:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .link { color: var(--blue); font-size: 12.5px; text-decoration: none; }
+  .link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  details.abstract { margin-top: 11px; }
+  details.abstract summary { cursor: pointer; color: var(--muted); font-size: 12.5px; list-style: none; }
+  details.abstract summary::-webkit-details-marker { display: none; }
+  details.abstract summary::before { content: "＋ "; color: var(--blue); }
+  details.abstract[open] summary::before { content: "－ "; }
+  .abstract-block + .abstract-block { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--rule); }
+  .abstract-lang { font-family: var(--mono); font-size: 10.5px; letter-spacing: .10em; text-transform: uppercase; color: var(--orange); margin-bottom: 3px; }
+  .abstract-block p { margin: 0; }
+  .abstract p { margin: 8px 0 0; padding: 10px 11px; border: 1px solid var(--rule); border-radius: 3px; background: #fff; color: var(--muted); font-size: 13.5px; line-height: 1.75; }
+  .note-wrap { margin-top: 10px; padding: 10px; border: 1px solid var(--rule); border-radius: 3px; background: #fff; }
+  .note-wrap[hidden] { display: none; }
+  .note-area { width: 100%; min-height: 64px; resize: vertical; border: 1px solid var(--rule); border-radius: 3px; padding: 8px; font-size: 13.5px; line-height: 1.7; }
+  .note-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; color: var(--muted); font-size: 11.5px; }
+  .empty { display: none; padding: 50px 10px; text-align: center; color: var(--muted); border-bottom: 1px solid var(--rule); }
+  .empty.show { display: block; }
+  .empty b { display: block; font-family: var(--serif); font-size: 20px; color: var(--ink); margin-bottom: 4px; }
+  .footer { padding: 22px 0 38px; color: var(--muted); font-size: 12.5px; }
+  .footer .row { display: flex; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; }
+  .footer a { color: var(--blue); }
+  .toast { position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 12px); background: var(--ink); color: #fff; padding: 7px 13px; border-radius: 3px; font-size: 12.5px; opacity: 0; pointer-events: none; transition: .18s ease; z-index: 50; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+
+  @media (max-width: 760px) {
+    .wrap { width: min(100% - 24px, 1120px); }
+    .title-row { display: block; }
+    .issue { text-align: left; margin-top: 14px; }
+    .entry { grid-template-columns: 46px minmax(0, 1fr); gap: 11px; padding: 22px 0; }
+    .no { font-size: 23px; }
+    .analysis { grid-template-columns: 1fr; }
+    .analysis > div.wide { grid-column: auto; }
+    .entry h2 { font-size: 21px; }
+    .entry-actions { margin-left: 0; }
+    .coverage-table th, .coverage-table td { padding: 6px 8px; font-size: 12px; }
+  }
+  @media print {
+    :root { --page: #fff; --sheet: #fff; --ink: #000; --muted: #222; --faint: #333; --rule: #bbb; }
+    body { font-size: 10.5pt; background: #fff; }
+    .keywordbar, .toolbar, .tools, .entry-actions, .note-wrap, .toast, .list-head { display: none !important; }
+    .masthead .wrap { padding: 0 0 12px; }
+    .workspace { padding-top: 8px; }
+    .entry { break-inside: avoid; page-break-inside: avoid; padding: 14px 0; grid-template-columns: 42px 1fr; gap: 10px; }
+    .summary
+    details.abstract { display: none; }
+    .footer { padding-top: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body id="top">
+<header class="masthead">
+  <div class="wrap">
+    <div class="topline">
+      <div class="date" id="asOf">—</div>
+      <div class="tools">
+        <button class="tool" id="exportBtn" type="button">导出笔记</button>
+        <button class="tool" id="printBtn" type="button">打印</button>
+      </div>
+    </div>
+    <div class="title-row">
+      <div>
+        <h1 id="pageTitle">文献速递</h1>
+        <p class="subtitle" id="pageSubtitle">容错量子计算与超导量子计算机仿真</p>
+      </div>
+      <div class="issue">
+        <div class="issue-date" id="issueDate">2026-11-09</div>
+        <div class="issue-counts" id="issueCounts">—</div>
+      </div>
+    </div>
+    <div id="coverage"></div>
+  </div>
+</header>
+
+<nav class="keywordbar" aria-label="按关键词筛选">
+  <div class="wrap" id="keywordBar"></div>
+</nav>
+
+<main class="workspace">
+  <div class="wrap">
+    <div class="list-head">
+      <span id="listSummary">—</span>
+      <span>重要性为阅读优先级，不是论文质量评级</span>
+    </div>
+    <div class="entries" id="entries"></div>
+    <div class="empty" id="emptyState"><b>这个关键词下暂无条目</b>点“全部”回到完整列表。</div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap row">
+    <span>公式直接写在“结论 / 问题 / 方法 / 结果 / 主要贡献”等字段里，用 LaTeX 书写，由 MathJax 渲染。</span>
+    <span>生成于 <span id="generatedAt"></span> · <a id="scopeLink" href="../SCOPE.md" target="_blank" rel="noopener">检索范围</a> · <a href="#top">回到顶部 ↑</a></span>
+  </div>
+</footer>
+
+<div class="toc" id="toc">
+  <button class="toc-toggle" id="tocToggle" type="button" aria-expanded="false" aria-controls="tocPanel">目录</button>
+  <nav class="toc-panel" id="tocPanel" hidden aria-label="文章目录">
+    <div class="toc-head"><span>文章目录</span><button class="toc-close" id="tocClose" type="button" aria-label="关闭目录">×</button></div>
+    <ol class="toc-list" id="tocList"></ol>
+  </nav>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [["\\(", "\\)"]],
+    displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+    processEscapes: true
+  },
+  svg: { fontCache: "global", scale: 0.98 },
+  options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] }
+};
+</script>
+<script src="../assets/mathjax/tex-svg.js"></script>
+<script id="report-data" type="application/json">{"meta":{"title":"文献速递","subtitle":"周一公告批次落地：精确 CCZ 的 Galois 不可能性、块级对易的全局编译、后选择解码的可认证风险 · 收录 15 篇（预算 15，必读 5）","issue_date":"2026-12-07","as_of":"2026-12-07 12:04 +08:00","window":"数据范围：2026-12-06 12:01 → 2026-12-07 12:04（上次抓取 → 本次抓取）","note":"本期抓取 156 条（arXiv 147、Nature Communications 8、Physical Review 系列 1），窗口内去重后新增候选 73 条，其中 15 条入选、5 条标为必读。16 个来源全部返回正常（0 个错误）。arXiv 的 today=0、latest=2026-12-04 并不代表没有新内容：本次窗口第一次覆盖到 2026-12-04 的那一批公告（周一公告批次，含 12-03 的少量尾号 2612.05622），所以 new_candidates 仍有 64 条；Nature Communications 与 PR 系列各有 1 条落在窗口当日。\n\n逐条比对 SCOPE.md，非 arXiv 的 9 条全部落在范围外，未收录：cryoEM 表面活性剂（10.1038/s41467-026-79772-3）、PbTe 晶界钝化热电（2026-80103-9）、SARS-CoV-2 隐谱系（2026-79917-4）、有机催化聚合（2026-80351-9）、机械平面手性轮烷分子泵（2026-79781-2）、大陆边缘有机碳空间格局（2026-80030-9）、网格细胞路径积分（2026-80436-5）、蛋白结构比对显著性（2026-79924-5）属生物、化学、材料与地球科学；PR 的 10.1103/k6z3-x2zx（非互易耦合 Kuramoto 振子）属经典非线性动力学。arXiv 的 64 条中，与主线（容错量子计算设计、超导模拟仿真）方法重叠的 15 条入选，其余 49 条多为量子算法/量子化学应用、量子网络与密码、量子计量与传感，以及纯经典的编码与统计力学问题，按范围未收录；没有按文件名或来源前缀做过滤，也没有回填 11-27 至 12-06 已发布的旧文章。\n\n按 selection_budget.json，本期目标 15 篇、必读 5 篇（signal_pool 21、quality_ratio 0.8696，历史中位数 13/4），实际收录 15 篇、必读 5 篇，与预算一致。必读的 5 篇分别覆盖：非阿贝尔拓扑序上精确非 Clifford 门的 Galois 不可能性与 mod-3 同余（2612.07095）、块级对易判据驱动的全局 Clifford+T 编译（2612.06602）、后选择解码的结构性盲点与可认证逻辑风险（2612.06668）、用智能体+Lean 引理在 3 万比特规模认证码距（2612.06857）、以及全局合成的 SNAP 协议（2612.06657）。\n\n阅读深度：第 1–10 篇读 PDF 全文（2612.07095、2612.06602、2612.06668、2612.06857、2612.06657、2612.07390、2612.06832、2612.07350、2612.06436、2612.07093），read_depth 为「全文」；第 11–15 篇（2612.07146、2612.07437、2612.07449、2612.07481、2612.06471）本轮只做摘要级评审，read_depth 为「摘要」，评审置信度相应标为中。\n\n覆盖说明：eprint、Science Advances、SciPost Physics、AVS Quantum Science、QST、Quantum，以及 QIP/STOC/FOCS/SODA/ICML/NeurIPS/WADS 本次均取回 0 条记录，属窗口内无新条目，不是抓取失败。","scope_href":"../SCOPE.md","generated_at":"2026-12-07T12:55:00+08:00","collection_window":"数据范围：2026-12-06 12:01 → 2026-12-07 12:04（上次抓取 → 本次抓取）","new_candidates":73,"journals":[{"group":"预印本","label":"预印本","kind":"group","raw":64,"screened":14,"included":15,"status":"ok"},{"group":"预印本","label":"arXiv","kind":"journal","raw":64,"screened":14,"included":15,"status":"ok"},{"group":"预印本","label":"Cryptology ePrint Archive","kind":"journal","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"PR 系列","label":"PR 系列","kind":"group","raw":1,"screened":0,"included":0,"status":"ok"},{"group":"PR 系列","label":"PRX Quantum","kind":"journal","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"PR 系列","label":"Physical Review X","kind":"journal","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"PR 系列","label":"Physical Review Research","kind":"journal","raw":1,"screened":0,"included":0,"status":"ok"},{"group":"PR 系列","label":"Physical Review Letters","kind":"journal","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"PR 系列","label":"Physical Review A","kind":"journal","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"PR 系列","label":"Physical Review Applied","kind":"journal","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"PR 系列","label":"Reviews of Modern Physics","kind":"journal","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"Nature 系列","label":"Nature 系列","kind":"group","raw":8,"screened":1,"included":0,"status":"ok"},{"group":"Nature 系列","label":"Nature","kind":"journal","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"Nature 系列","label":"Nature Physics","kind":"journal","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"Nature 系列","label":"Nature Communications","kind":"journal","raw":8,"screened":1,"included":0,"status":"ok"},{"group":"Nature 系列","label":"npj Quantum Information","kind":"journal","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"Nature 系列","label":"Communications Physics","kind":"journal","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"Nature 系列","label":"Nature Electronics","kind":"journal","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"Nature 系列","label":"Nature Materials","kind":"journal","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"Nature 系列","label":"Nature Nanotechnology","kind":"journal","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"会议","label":"会议","kind":"group","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"会议","label":"QIP","kind":"conference","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"会议","label":"STOC","kind":"conference","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"会议","label":"FOCS","kind":"conference","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"会议","label":"SODA","kind":"conference","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"会议","label":"ICML","kind":"conference","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"会议","label":"NeurIPS (NIPS)","kind":"conference","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"会议","label":"WADS","kind":"conference","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"Quantum","label":"Quantum","kind":"single","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"Science Advances","label":"Science Advances","kind":"single","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"SciPost Physics","label":"SciPost Physics","kind":"single","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"AVS Quantum Science","label":"AVS Quantum Science","kind":"single","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"Quantum Science and Technology","label":"Quantum Science and Technology","kind":"single","raw":0,"screened":0,"included":0,"status":"ok"}],"coverage_totals":{"raw":156,"deduped":73,"screened":15,"included":15,"errors":[]}},"articles":[{"id":"arxiv-2612.07095","no":1,"topics":["纠错码","编译与验证"],"source":"arXiv","venue":"arXiv","published":"2026-12-04","title":"Exact non-Clifford gates from non-Abelian topological order","title_zh":"非阿贝尔拓扑序中的精确非 Clifford 门","authors":["Jakub Mareček","Rufus Lawrence"],"abstract":"Non-Abelian topological phases give non-Clifford logical gates between stabiliser codes. We study which of them are exact. For the $D(S_3)$ gate set, a Galois symmetry forbids an exact $T$ gate, even with postselection, and a congruence modulo 3 forbids an exact CCZ from uncoupled qutrits with clean ancillas. The same congruence singles out the strange state $|S\\rangle$. With two coupled qutrits, nine gates give an exact CCZ and return $|S\\rangle$. For RSA-2048, at suppression factors 20-30, the related $D_4$ and CCZ gates save up to 11% of qubits against Cain et al.'s factory.","abstract_zh":"非阿贝尔拓扑相能在稳定子码之间实现非 Clifford 逻辑门，本文研究其中哪些是精确的。对 \\(D(S_3)\\) 门集，Galois 对称性禁止精确 \\(T\\) 门，即使允许后选择也不行；一个模 3 同余则禁止用无耦合的三能级加干净辅助位精确构造 CCZ。同一同余恰好挑出奇异态 \\(|S\\rangle\\)：两个耦合三能级下，9 个门即可精确给出 CCZ 并原样返回 \\(|S\\rangle\\)。对 RSA-2048，在抑制因子 20–30 处，相应的 \\(D_4\\) 与 CCZ 门相对 Cain 等的工厂最多可省 11% 的比特。","importance":5,"importance_reason":"对容错设计最直接的问题是魔法态从哪来、代价多少：本文用代数判据把一批「看起来可行」的精确门方案直接判死，并给出带催化剂的精确 CCZ 与 RSA-2048 量级的比特账本，属于码与界层面的硬结果，故给 5 分。","summary":"用 Galois 对称性与模 3 同余判定 \\(D(S_3)\\) 拓扑序里哪些非 Clifford 门能精确实现：精确 \\(T\\) 被对称性禁止（后选择也救不了），无耦合三能级间的精确 CCZ 被同余禁止，但以 \\(|S\\rangle\\) 为催化剂时 9 个 \\(\\Lambda(C)\\) 门就能精确给出 CCZ 并回收催化剂；RSA-2048 资源估算给出 8–11% 的比特节省。","problem":"非阿贝尔拓扑序可提供稳定子码之间的非 Clifford 逻辑门，但「能实现」与「能精确实现」是两回事：现有构造多为近似或依赖后选择，缺少「哪些门从根本上不可能精确」的判据，因此难以判断该往哪个方向投入魔法态工厂的设计。","method":"以 \\(D(S_3)\\) 门集为对象：用 Galois 对称性（门集在 Galois 自同构下的像必须仍落在门集内）排除精确 \\(T\\)；用模 3 同余（\\(\\mathbb{Z}_3\\) 上的守恒量）分析无耦合三能级加干净辅助位能否精确给出 CCZ；再用同一同余挑出可作催化剂的 \\(|S\\rangle\\)，构造「9 个 \\(\\Lambda(C)\\) + 催化剂」的精确 CCZ 线路；最后按 RSA-2048 的抑制因子 \\(\\kappa=20\\text{--}30\\) 做魔法态工厂资源估算，与 Cain 等的工厂及速率匹配方案比较比特数。","result":"精确 \\(T\\) 在 \\(D(S_3)\\) 门集中被 Galois 对称性禁止，即使允许后选择；两个耦合三能级上用 9 个 \\(\\Lambda(C)\\) 门加 \\(|S\\rangle=(|1\\rangle-|2\\rangle)/\\sqrt{2}\\) 催化剂即可精确实现 CCZ 并原样返回催化剂；\\(D_4\\) 原生 CCZ 在 \\(\\kappa=20\\text{--}30\\) 需 9,846–10,134 比特，比 Cain 等的 11,033 少 8–11%，比速率匹配的 10,376 少 2–5%；催化 CCZ 需 11,000–11,540 比特，无净收益。","contribution":"把「精确可实现性」变成可判定的代数问题：给出 Galois 对称性与模 3 同余两条判据，从而区分「近似可达」与「原理上禁止」；并给出带催化剂的精确 CCZ 构造，以及首个针对 RSA-2048 的非阿贝尔拓扑序资源账本。","limitation":"判据只覆盖 \\(D(S_3)\\) 与 \\(\\mathbb{Z}_3\\) 直积情形；非阿贝尔相的 \\(\\kappa\\) 与解码代价没有实测依据，阈值只给出存在性证明而界很松；比特数估算假设 \\(D_4\\) 工厂可工程化，未计入编织/测量耗时与解码的经典开销；与 Cain 等的比较只用比特数单一指标，缺时空体积与总体积口径；催化 CCZ 反而更贵，说明该路线只在特定 \\(\\kappa\\) 窗口有优势。","key_numbers":["\\(D(S_3)\\) 门集：Galois 对称性禁止精确 \\(T\\)，含后选择亦然","模 3 同余：\\(\\mathbb{Z}_3^{\\otimes 2}\\) 上 9 个 \\(\\Lambda(C)\\) 门 + 催化剂给出精确 CCZ","催化剂奇异态 \\(|S\\rangle=(|1\\rangle-|2\\rangle)/\\sqrt{2}\\)","RSA-2048、\\(\\kappa=20\\text{--}30\\)：\\(D_4\\) 原生 CCZ 需 9,846–10,134 比特","对照 Cain 等 11,033 比特省 8–11%；对速率匹配 10,376 比特省 2–5%","催化 CCZ 需 11,000–11,540 比特，无净收益"],"url":"https://arxiv.org/abs/2612.07095","doi":"","read_depth":"全文","review":{"verdict":"小修","confidence":"高","correctness":"全文已读。主要定理（Galois 对称性排除精确 T；mod-3 同余排除无耦合 qutrit 干净辅助下的精确 CCZ；同一同余选出 \\\\(|S\\\\rangle\\\\)）的证明骨架自洽：用稳定子/Clifford 轨道与 Galois 作用把「精确」限制到有限集合再排除，逻辑闭合。资源计数部分（RSA-2048 下 D4 native CCZ 用量 9,846–10,134 比特 vs Cain 11,033、rate-matched 10,376）给出了明确的编译假设，可比性可追踪；催化 CCZ 11,000–11,540 与无催化基本持平这一负结果与作者自己的论断一致，未发现内部矛盾。可疑之处在两处近似：把「精确」外的门集截断到 D4/Clifford+单 qutrit 层时是否漏掉更大门集，以及同余论证对含干净辅助 qutrit 的扩展是否真的无损。","weaknesses":"· 「精确非 Clifford 门」的不可行性只对 Galois 轨道内的门集证明，正文虽声明更大门集的情形留给未来工作，但摘要式表述容易被读成普适不可能性。\n· mod-3 同余论证依赖无耦合 qutrit 与干净辅助的假设；作者承认耦合情形可实现，却未量化「最少耦合几个 qutrit」这条边界，读者难以判断结论的实用范围。\n· 资源计数结论强依赖具体量子比特数/路由/魔态蒸馏假设，D4 与非 D4 门的物理实现代价未在同一错误模型下比较，8–11% 的比特数优势可能被门误差或测量开销吃掉。\n· 催化 CCZ 的负结果（11,000–11,540，基本无增益）是重要发现，但只给了一个 κ 区间（20–30），未说明最佳化扫描范围与是否存在窄的最优窗口。\n· 对 \\\\(|S\\\\rangle\\\\) 的「被同余单独选出」这一结构性论断未给出与其他魔法态（如 \\\\(|T\\\\rangle\\\\) 的 qutrit 类比）的完整对照表。\n· 全部为编译期资源估算，无硬件或电路级噪声模拟；在表面码阈值附近的偏差可能改变排序。","overclaim":"摘要与正文个别措辞偏强：把「在给定门集内不可能」压缩成对「精确 T/CCZ」的一般性否定；催化 CCZ 的「有催化但无增益」宜明确写成负结果而非中性描述。","citations":"应与 Beverland/Campbell 一系的「非 Clifford 门精确实现下界」、Gosset 等的 Galois 限制、以及近期 qutrit 通用门集与 CCZ 催化工作对齐；RSA-2048 资源估计需对照 Gidney–Ekerå 的基线并说明假设差异。","questions":"· 「精确」的门集边界到底划在哪里，耦合一个 qutrit 后最小可实现集是什么？\n· D4 native CCZ 的资源优势在含门误差时是否仍成立（做一次带噪声的编译比较）？\n· 催化 CCZ 无增益是普遍的还是 κ/码距特定窗口的结果？\n· mod-3 同余判据能否给出充要条件，而不只是排除？\n· 非 Galois 不变的门（含连续参数）是否也被覆盖？","basis":"全文（arXiv PDF 转文本，96,992 字节）已读，含定理陈述、证明骨架与资源计数表。"}},{"id":"arxiv-2612.06602","no":2,"topics":["编译与验证"],"source":"arXiv","venue":"arXiv","published":"2026-12-04","title":"Exploiting Pauli Commutation Don't-Cares for Global Clifford+T Optimization","title_zh":"利用 Pauli 对易 don't-care 做全局 Clifford+T 优化","authors":["Hanyu Wang","Jason Cong"],"abstract":"T-count optimization is a central problem in quantum compilation, both for reducing fault-tolerant execution costs and for understanding non-Clifford resource requirements of quantum computing. Many existing methods exploit phase-polynomial identities but restrict optimization to commuting blocks. Recent work on multiproduct commutation relations (MCR) exposes optimization opportunities across Clifford frames by allowing certain blocks to be reordered. To quantitatively study the optimality gap of existing tools for global T optimization (GTO), we construct TEKO, a set of T-optimization examples with known optima. To our surprise, all examined methods leave significant optimality gaps when optimization requires seeing opportunities across multiple blocks. Indeed, even MCR does not characterize general block commutation. To resolve this, we derive an exact criterion by identifying Pauli commutation don't-cares (PCDCs). With PCDCs, our GTO flow not only completely closes the optimality gap on the evaluated TEKO instances but also reduces T-count, rotation count, and space-time volume in practical applications like arithmetic and Hamiltonian simulation.","abstract_zh":"T 计数优化是量子编译的核心问题，既关系容错执行成本，也关系非 Clifford 资源的本质需求。多数方法依赖相位多项式恒等式，但把优化限制在对易块内；近期的多乘积对易关系（MCR）允许在 Clifford 框架之间重排某些块。为定量研究全局 T 优化（GTO）的最优性缺口，作者构造了带已知最优值的 T 优化基准 TEKO。出人意料的是，所有被考察的方法在需要跨多块寻找机会时都留有显著缺口，连 MCR 也不能刻画一般的块对易。为此作者导出由 Pauli 对易 don't-care（PCDC）给出的精确判据：借助 PCDC，其 GTO 流程不仅在 TEKO 上完全闭合缺口，还在算术电路与哈密顿量模拟等实际应用中降低了 T 计数、旋转数与时空体积。","importance":5,"importance_reason":"T 计数是容错执行的主成本，本文不仅给出一个新判据，还构造了带可证最优值的基准 TEKO，证明了现有工具（含 MCR）都存在系统性缺口并被自己的流程全部补上，同时给出格点手术时空体积的端到端验证，属于编译与验证主线的方法级进展，给 5 分。","summary":"构造带可证最优值的 T 优化基准 TEKO 暴露现有工具（含 MCR）的全局最优性缺口，导出「Pauli 对易 don't-care」这一精确的块对易判据，并据此实现 GTO 流程：在 TEKO 上完全闭合缺口，在算术电路与 Trotter 模拟上把 T 计数、非 Clifford 旋转数与格点手术时空体积一并压低。","problem":"相位多项式重综合只在对易块内部有效，跨块的 T 门合并机会被结构性地漏掉；MCR 虽允许部分块重排，却不能刻画一般块对易，因此既说不清现有工具离最优有多远，也无法把可重排的机会用尽。","method":"先把「两个 Clifford+相位模块何时可交换」化为对 Pauli 算符对易性的精确判据（PCDC，对任意旋转角成立，Theorem 1），再以块级超图建模可交换关系，用块级重排 + 相位多项式重综合的联合搜索（GTO）最小化 T 计数；用已知最优值的 TEKO 基准量化各基线的缺口，并在 26 个算术电路、XY/TFIM/Heisenberg/XXZ/\\(J_1\\)-\\(J_2\\)/Fermi–Hubbard/\\(H_2\\) 的一阶 Trotter 电路上评估 T 计数、旋转数与格点手术时空体积，同时测量编译时间开销。","result":"TEKO 上所有被评测基线都留下显著缺口，GTO 全部闭合；26 个算术电路上 GTO-\\(\\infty\\) 把格点手术总时空体积较输入降 39%、较 MCRC 再降 1.8%，GTO-1 降 44%；哈密顿量模拟中非 Clifford 旋转数降 10–35%；更低的 T 计数并不总等于更低的体积（qcla_mod_7 后续迭代即如此），说明体积还受 CNOT 梯与布局影响；Python 实现下单次搜索的编译开销低于 MCRC。","contribution":"给出「块对易」的完整判据，把可重排范围从 MCR 的特例推广到一般情形；用 TEKO 把「现有工具差多少」变成可复现的量化结论；并证明即使每个相位多项式都已最优重综合，全局层面仍有可观空间——这把编译优化的目标从「局部重综合」推进到「同一酉的替代分解」。","limitation":"TEKO 与验证主要在 Clifford+T / 相位多项式框架内，未覆盖任意 \\(R_z\\) 加非 Clifford 基（如 Toffoli 直出、催化旋转）的情形；体积评估依赖 MiniFlash 与单一魔法态工厂假设，且因 FastTODD 缺完整 Clifford 部分而被排除在体积比较之外；搜索目标是 T 计数而非体积，作者自己指出后续迭代仍可能「T 少而体积大」；编译时间虽是 Python 实现，但规模上限与最坏情况未给出。","key_numbers":["TEKO 基准：所有被评测基线均留有最优性缺口，GTO 全部闭合","格点手术时空体积：GTO-\\(\\infty\\) 较输入降 39%、较 MCRC 再降 1.8%；GTO-1 降 44%","哈密顿量模拟（XY/TFIM/Heisenberg/XXZ/\\(J_1\\)-\\(J_2\\)/Fermi–Hubbard/\\(H_2\\)）旋转数降 10–35%","26 个算术电路；PCDC 判据对任意旋转角精确成立（Theorem 1）","Python 实现下单次 GTO 搜索的编译开销低于 MCRC"],"url":"https://arxiv.org/abs/2612.06602","doi":"","read_depth":"全文","review":{"verdict":"小修","confidence":"高","correctness":"全文已读。核心贡献 PCDC（精确块对易判据）定义清楚，且给出与贪心/MCRC 类基线的可比流程；TEKO 基准上 26 条算术电路的结果（GTO-∞ 相对输入电路削减 39% 格点手术体积、相对 MCRC 1.8%；GTO-1 44%；旋转门数降 10–35%；Python 开销低于 MCRC）内部一致，量级可信。可疑点：块对易判据在含测量/魔态注入的非 Clifford 情形下是否仍精确，以及体积–保真度权衡的评价口径（是否把 |T⟩ 工厂的时空体积按同一摊销方式计入）。","weaknesses":"· T 门深度与格点手术体积的换算依赖具体的工厂与路由假设，正文未把这一映射与 MCRC 的口径逐项对齐，1.8% 的差距可能落在口径差异内。\n· PCDC 是块级精确判据，但复杂度随块大小增长；对 26 条算术电路之外的随机/量子化学电路的可扩展性只有有限证据。\n· 「Python 开销低于 MCRC」是比较实现层面的结论，未给出渐近复杂度与内存占用。\n· 旋转门削减 10–35% 只对 TEKO 的特定分解给出，未验证对其它角度合成（如 Ross–Selinger、GridSynth 变体）的稳健性。\n· 体积优化的增益在更小码距/更严格并行约束下是否保持，正文缺少敏感性分析。\n· 缺少端到端（编译→路由→解码）的噪声模拟，收益是否转化为逻辑错误率下降未直接验证。","overclaim":"摘要层面「39% 削减」若不注明基线（相对输入电路，而非相对最强基线 MCRC 的 1.8%），容易被误读为相对 SOTA 的改进；建议在摘要中直接写双基线。","citations":"应对齐 MCRC（Litinski）、T 工厂时空体积模型、以及 ZX 类/TEKO 编译基准；旋转门合成需引 Ross–Selinger 与 GridSynth 并说明所采用方案。","questions":"· PCDC 在含测量与魔态注入时是否仍精确？\n· 体积换算是否把 T 工厂摊销与码距绑定在同一条公式里？\n· 1.8% 相对 MCRC 的差距在统一口径下是否显著？\n· 块大小上限与复杂度标度如何？\n· 在码距 \\(d=7/9\\) 的完整路由下收益是否保持？","basis":"全文（arXiv PDF 转文本，44,772 字节）已读，含判据定义、基准表与开销分析。"}},{"id":"arxiv-2612.06668","no":3,"topics":["解码器","纠错码"],"source":"arXiv","venue":"arXiv","published":"2026-12-04","title":"Structural blind spots and certified logical risk in postselected quantum decoding","title_zh":"后选择量子解码中的结构性盲区与可证逻辑风险","authors":["Vicenzo Scavino Alfaro"],"abstract":"A local decoder can assign zero error probability to a wrong logical prediction. At fixed syndrome, the interior class is unique exactly when $\\ker H_U\\subseteq\\ker L_U$. Minimum fault weights determine the low-noise limit of conditional failure. Canonical recomposition gives simultaneous risk bounds for multiple local solvers. In three-round surface memory, $R_5/R_7\\ge 2.90$ at equal acceptance for three rules at p=0.0005. We study standard predictors on 648,109 hardware shots and island decoding on 600,109. On Willow and Kunlun, respectively, zero scores covered 98.3% and 94.4% of accepted shots and 95.6% and 87.7% of accepted failures. At 90% Lee retention, LSD clusters were unanimous on 99.97% and 99.52% of retained shots, including 99.7% of Google-RL errors and 98.2% of BP+OSD-CS-7 errors. On both processors, observed island risk at zero score exceeded the local cutoff. Unanimous failures persisted under matched noise. At half retention on distance-seven Willow, the matching gap reduced Google-RL risk 13.25-fold (95% CI [6.38, 57.94], 53 versus 4 errors) relative to Lee. In simulated BB144 at p=0.0055 and 90% retention, BP+LSD retained 16 errors with selective gap scoring, 18 with full gap scoring and 81 with Lee's score. Scoring only the least confident fifth cut processing time per incoming shot by a factor of 7.13 relative to full scoring.","abstract_zh":"局部解码器可能给错误的逻辑预测打出零错误概率。作者证明：固定症候下，内部解释类唯一当且仅当 \\(\\ker H_U\\subseteq\\ker L_U\\)；最小故障权重决定条件失效在低噪声极限下的标度。规范重组（canonical recomposition）给出多个局部求解器同时成立的风险界。三轮表面码存储中，等接受率下三种规则的 \\(R_5/R_7\\ge 2.90\\)（\\(p=0.0005\\)）。在 648,109 次硬件样本上考察标准预测器、在 600,109 次上考察 island 解码：Willow 与 Kunlun 上零分分别覆盖 98.3%/94.4% 的受试样本与 95.6%/87.7% 的受试失效。90% Lee 保留率下，LSD 聚类在 99.97%/99.52% 的保留样本上一致，其中包含 99.7% 的 Google-RL 错误与 98.2% 的 BP+OSD-CS-7 错误。两台处理器上零分处的实测 island 风险都超过本地阈值；在匹配噪声下一致失效依然存在。d=7 Willow 半保留时，匹配间隙把 Google-RL 风险相对 Lee 降低 13.25 倍（95% CI [6.38, 57.94]，53 对 4 个错误）。模拟 BB144 在 \\(p=0.0055\\)、90% 保留下，BP+LSD 用选择间隙保留 16 个错误、全间隙 18 个，Lee 分数为 81 个；只评分离群的最不自信五分之一，把每个样本的处理时间缩短 7.13 倍。","importance":5,"importance_reason":"后选择解码在硬件上被大量用于实时解码与风险控制，但「本地分数为零」被默认当成安全信号；本文证明这恰恰是结构性盲区，给出可证的区间界并在 Willow 与 Kunlun 的真实样本上量化了盲区占比与风险，直接冲击实时解码器的可信度评估，故给 5 分。","summary":"证明「本地分数为零」不等于安全：固定症候下内部解释类唯一当且仅当 \\(\\ker H_U\\subseteq\\ker L_U\\)，否则就存在结构性盲区；据此给出可证的条件失效风险界，并在 Willow、Kunlun 的真实样本与 BB144 模拟上量化零分样本里的失效占比与改用匹配间隙后的风险下降。","problem":"后选择解码把「解码器本地一致、分数为零」当作可接受样本的判据，但局部搜索只覆盖触发了探测器的故障集合，落在该集合之外、却能翻转逻辑位的故障链会让解码器自信地给出错误预测，现有实践既没有判据识别这种盲区，也没有可证的风险上界。","method":"在多轮带标签探测器模型（含超边、静默故障与多逻辑位）上，把岛生长过程中触及的探测器与故障触及的探测器全部保留，证明分块重放可复现完整预测与接受决定；由最小故障权重与 \\(\\ker H_U\\subseteq\\ker L_U\\) 判据给出低噪声极限下的失效标度与有限噪声下的区间界（规范重组同时给多个局部求解器出界）；在 Willow、Kunlun 的 648,109/600,109 次硬件样本与 BB144 模拟上，比较 Lee 分数、全间隙与选择间隙评分的接受率与保留失效数。","result":"零分样本在 Willow/Kunlun 上分别占受试样本的 98.3%/94.4%，却占用受试失效的 95.6%/87.7%，即盲区几乎覆盖全部失效；两台机器的零分 island 风险都超过本地阈值，匹配噪声下一致失效仍在；d=7 Willow 半保留时匹配间隙把风险降低 13.25 倍（53 对 4 个错误）；BB144 上 BP+LSD 选择间隙保留 16 错、全间隙 18 错、Lee 分数 81 错；只评分最不自信五分之一可把处理时间缩短 7.13 倍。","contribution":"把「后选择安全性」从经验区间变成可证命题：给出内部解释类唯一的充要条件、可复用的分块重放定理，以及与噪声模型无关的失效区间界；并在两台超导处理器的十万级样本上首次量化「零分即安全」这一假设的失效规模。","limitation":"理论部分依赖带标签故障模型与已知的乘积型噪声律，超边与关联故障的完备性判据给出的是有限准则而非普适保证；硬件结论来自固定几台机器与固定轮数，未给出跨码族的标度；BB144 结果是模拟；作者自承 island 解码器在 BB144 场景「不具竞争力」，风险结论更像对该类严格局部解码器的诊断；把错误归因到具体物理故障历史仍需噪声模型；对自主 qLDPC 解码器中跨窗口信息交换，分块重放尚不适用。","key_numbers":["盲区判据：\\(p_{\\mathrm{fail}}=0\\iff\\ker H_U\\subseteq\\ker L_U\\)","Willow/Kunlun 零分覆盖受试样本 98.3%/94.4%、覆盖受试失效 95.6%/87.7%","硬件样本 648,109（标准预测器）与 600,109（island 解码）","d=7 Willow 半保留：匹配间隙把 Google-RL 风险降 13.25 倍（95% CI [6.38,57.94]，53 对 4 错）","BB144 \\(p=0.0055\\)、90% 保留：BP+LSD 选择间隙 16 错，Lee 分数 81 错","只评分离群最不自信 1/5：每样本处理时间缩短 7.13 倍"],"url":"https://arxiv.org/abs/2612.06668","doi":"","read_depth":"全文","review":{"verdict":"小修","confidence":"高","correctness":"全文已读。主结论 \\(p_{\\mathrm{fail}}=0 \\Leftrightarrow \\ker H_U\\subseteq\\ker L_U\\) 是一个干净的代数刻画，且给出可操作的后选择风险度量（零分覆盖比例、选择性 gap 数）。Willow 648,109 shots 与 Kunlun 600,109 shots 的统计量充足，零分覆盖 98.3%/94.4%（接受样本）与 95.6%/87.7%（接受的失败）这组数说明该度量确实抓到了风险类别，内部一致。BB144 上 p=0.0055、90% 保留、BP+LSD 16 vs Lee 81 个 selective-gap 误差，与 13.25×（CI [6.38,57.94]）的风险下降自洽（尽管 CI 很宽）。","weaknesses":"· 13.25× 的置信区间 [6.38,57.94] 极宽，摘要只报点估计，容易被读成稳健的定量增益；应同时给区间并说明样本量对结论的约束。\n· 零分覆盖率高不代表漏检率低：95.6%/87.7% 的「覆盖接受的失败」意味着仍有可观比例的失败未被标记，后选择后剩余风险的下界未严格给出。\n· \\\\(p_{\\mathrm{fail}}=0\\\\) 的刻画依赖解码器与测量图的精确模型（\\\\(H_U,L_U\\\\) 的构造），在真实器件含泄漏/串扰时该模型是否仍适用未讨论。\n· BB144 的对比基线（Lee 等）实现细节与调参预算未对齐，81 vs 16 的差距可能混入实现差异。\n· 「最不自信的五分之一把时间压缩 7.13×」是策略层面的经验结论，缺少最坏情况保证。\n· 只用两个平台（超导 Willow、Kunlun）验证，未含离子阱/中性原子或不同解码器族的复现。","overclaim":"摘要把「结构性盲点与可认证逻辑风险」讲成普遍框架，但实际认证只覆盖后选择类的解码器；「certified」一词宜限定为在该代数模型内可认证。","citations":"应引 Dennis-Kitaev-Marzari 的表面码解码、BP+OSD/LSD 族、以及后选择与解码风险的近期工作（含 Lee 等的 BB 解码结果），并把 \\\\(H_U,L_U\\\\) 刻画与既有「不可检测错误」理论对齐。","questions":"· 未标记的失败在总失败中的占比上界能否严格给出？\n· \\\\(H_U,L_U\\\\) 模型在含泄漏与串扰时如何扩展？\n· 13.25× 的区间为何这么宽，需要多少 shots 才能收窄？\n· BB144 对比中两边调参预算是否相同？\n· 7.13× 的时间压缩在其它码/解码器上是否复现？","basis":"全文（arXiv PDF 转文本，132,187 字节）已读，含定理、两平台统计与 BB144 实验。"}},{"id":"arxiv-2612.06857","no":4,"topics":["纠错码","算法"],"source":"arXiv","venue":"arXiv","published":"2026-12-04","title":"Agent Is All You Need: An Adaptive Learner for Code Distance Certification at Scale","title_zh":"Agent Is All You Need：面向大规模码距认证的自适应学习器","authors":["Hong-Ye Hu","Shi-Xin Zhang"],"abstract":"Code distance quantifies the protection provided by a quantum error-correcting code, yet computing it exactly is NP-hard in general. For large quantum low-density parity-check codes, exact distances often remain unresolved. We introduce a language-model agent that analyzes code structures to design and implement tailored algorithms on the fly, reformulating both search strategies and pruning rules for each code. Across 30 codes with up to 32,768 qubits, including 25 with previously unresolved distances, the agent determines exact distances for 26 codes and improves the best published upper bounds for eight. On five benchmark code distance searches, it requires 4-22 min, whereas an exhaustive solver takes 18 and 30 min on two and reaches a four-hour limit on the remaining three. The pruning rules used in the lower-bound searches are formally verified in Lean 4, providing machine-checked guarantees of their validity. These results suggest a new route to certifiable optimization through adaptive algorithm design guided by problem structure.","abstract_zh":"码距刻画了量子纠错码提供的保护，但一般情形下精确计算是 NP 难的；对大型量子低密度奇偶校验（qLDPC）码，精确距离常常悬而未决。作者提出一个语言模型代理，能分析码结构、即时设计与实现专用算法，为每个码重新表述搜索策略与剪枝规则。在 30 个、最多 32,768 比特的码（其中 25 个此前距离未知）上，该代理为 26 个码定出精确距离，并把 8 个码已发表的最好上界改进。在五个基准码距搜索上它只需 4–22 分钟，而穷举求解器在其中两个上要 18 与 30 分钟、在其余三个上达到四小时上限。下界搜索所用的剪枝规则在 Lean 4 中形式化验证，为规则的有效性提供机器可核对的保证。这些结果表明一条通往可认证优化的新路径：由问题结构引导自适应算法设计。","importance":5,"importance_reason":"码距是 qLDPC 码最有说服力也最难拿到的参数，本文用语言模型代理自动设计专用搜索与剪枝，在 3 万余比特的码上给出精确距离并用 Lean 4 机器验证下界，等于把「可证码距」这一环自动化，属码与界主线的工具级跃迁，给 5 分。","summary":"让语言模型代理读取校验矩阵与已发表界，自动分析码的对称性、提升/乘积结构与 Tanner 图几何，为每个码现场生成专用剪枝规则与搜索重表述；在 30 个最多 32,768 比特的 qLDPC 码上定出 26 个精确距离、改进 8 个上界，剪枝规则用 Lean 4 机器验证。","problem":"码距的计算一般情形下 NP 难，大 qLDPC 码往往只有上下界；通用认证器在预定义搜索框架内工作，开销随截止重量近似按分支因子 \\(b^w\\) 增长，而按码结构手工重表述又要大量人工分析，难以系统推广到多样码族。","method":"代理（gpt-6.2-astra，超高推理强度）在只有执行命令、写文件、读文件三种工具的沙箱里运行，禁用现有码距软件：先识别对称性、互不重叠的校验类、乘积/提升坐标、短环与奇偶约束，再验证或构造轻量逻辑算符收紧上界，最后按码结构定制剪枝、测量代价增长以选定重量截止来认证下界；跨码实例用「记忆库」延续可复用的程序与分析笔记（每次运行后追加、不改旧条目，并留快照），下界规则另行用 Lean 4 形式化并（在可算规模内）用经证明的实现重跑完整搜索。","result":"30 个码上共约 330 条规则、28 个形式化验证引理；26 个码得到精确距离、8 个改进已发表上界；五个基准（\\(d=32\\text{--}40\\)，含 \\([[16384,4142]]\\) 与 \\([[32768,8238]]\\)）每个 3.7–22.0 分钟匹配上下界，而 QEDist 在其中两个要 18/30 分钟、其余三个撞到四小时上限；\\([[144,12,12]]\\) 双变量自行车码上，普通生长搜索 3.7×10⁷ 结点，依次加入平移对称、计数界与稳定子界后降到 5.5×10⁶、2.1×10⁵ 与 1.8×10⁵；26 个精确结果中 25 个有 level-1 下界认证支撑。","contribution":"证明「按码结构自动重表述搜索」是可自动化的，并把专用剪枝的正确性交给证明助手：给出可复用的记忆库机制、跨码族的规则积累，以及「上界由见证给出、下界由机器验证的穷举搜索给出」这一完整认证链；对 \\(d\\gtrsim 30\\) 的结构化实例优势最大。","limitation":"每个码只跑一次、只用单一语言模型，没有多次重复的方差估计；Lean 形式化是在搜索之后的另外的代理完成的，尚未嵌进搜索回路，因此「边界即认证」仍有人工/事后环节；30 个码的构造偏向 Okada–Kasai 提升、超图乘积、4D 环面码等结构化族，随机或缺乏对称性的实例预期退化为通用搜索；4 个码的距离仍未解决，且部分上界因时间限制未能压到声称的界以下；对带测量电路的故障距离（fault distance）只是展望。","key_numbers":["30 个码、最多 32,768 比特；25 个此前距离未知；26 个定出精确距离、8 个改进上界","五个基准 \\(d=32\\text{--}40\\)：代理 3.7–22.0 分钟，QEDist 两个 18/30 分钟、三个撞 4 小时上限","约 330 条专用规则，28 个 Lean 4 形式化引理；26 个精确结果中 25 个有 level-1 认证","\\([[144,12,12]]\\) 双变量自行车码：3.7×10⁷ 结点经三重剪枝降到 1.8×10⁵","含 \\([[16384,4142]]\\) 与 \\([[32768,8238]]\\)，两者 \\(d=32\\)"],"url":"https://arxiv.org/abs/2612.06857","doi":"","read_depth":"全文","review":{"verdict":"小修","confidence":"高","correctness":"全文已读。方法链条（约 330 条规则 + 28 个 Lean 4 引理 + 智能体搜索）与结果（30 个 ≤32,768 比特的码、25 个此前未解、26 个精确距离 + 8 个改进界、25/26 通过一级认证、BB144 搜索节点 3.7×10⁷→1.8×10⁵）自洽；5 个基准 3.7–22.0 分钟 vs QEDist 18/30 分钟与 4 小时上限的对比是真实的工程量级差。审稿关注点：规则库与 Lean 引理的正确性由谁保证、以及「认证」的层级含义。","weaknesses":"· 「一级认证」只覆盖 26 个精确结果中的 25 个，且认证层级（形式化到什么程度、是否含搜索剪枝的正确性）在正文分散，读者容易把「Lean 4 引理」误当成端到端形式化验证。\n· 约 330 条规则是人工+智能体累积的，规则集本身的完备性/一致性没有形式化证明，正确性依赖测试与认证抽查。\n· 搜索节点从 3.7×10⁷ 降到 1.8×10⁵ 是单一码（BB144）的对比，30 个码上的节点数/时间分布只给了 5 个基准。\n· 与 QEDist 的对比未说明是否同等算力/同等超时，也未含其它 SOTA（如基于 MILP/ILP 或 GAP 的距离算法）。\n· 对非 CSS/非二元码、简并码的距离认证能力未给出覆盖统计。\n· 「at scale」（≤32,768 比特）只是中等规模，距实际架构（10⁵–10⁶ 物理比特）仍有差距，外推依据不足。","overclaim":"「Agent Is All You Need」的标题与「adaptive learner」措辞偏强：实际是规则库+搜索+Lean 引理的混合系统，「全部靠智能体」会低估人工规则工程的作用；「certified」应明确层级。","citations":"应对齐 QEDist、GAP/QDistRnd、基于 MILP 的量子码距离计算，以及形式化验证（Lean/Coq）在码论中的既有工作；BB144 需引 Bravyi 等的 BB 码构造。","questions":"· 一级认证具体形式化了哪些命题（规则、剪枝、还是仅最终界）？\n· 330 条规则的可靠性与完备性如何保证？\n· 在 30 个码上节点数与时间的完整分布是什么？\n· 与 QEDist 的对比是否同算力同超时？\n· 简并/非 CSS 码的覆盖率如何？\n· 到 10⁵ 比特规模的外推依据？","basis":"全文（arXiv PDF 转文本，30,735 字节）已读，含方法、基准表与认证说明。"}},{"id":"arxiv-2612.06657","no":5,"topics":["编译与验证","大规模仿真"],"source":"arXiv","venue":"arXiv","published":"2026-12-04","title":"SNAP: a global synthesis protocol for quantum circuits","title_zh":"SNAP：一个面向量子电路的全局综合协议","authors":["Sohan Ghosh","David Raveh","Lukasz Cincio","Isaac Kim"],"abstract":"In fault-tolerant quantum computation, one often needs to synthesize arbitrary single-qubit rotations into a discrete gate set such as Clifford+T. It is commonly stated in the literature that these rotations are costly, especially when they need to be approximated to high precision. We introduce a synthesis method that can substantially reduce the cost of rotations for many applications of interest, such as state preparation and Trotterized time evolution. Instead of using the common approach where each rotation in the circuit is independently synthesized with a local error objective, we instead consider a global error objective. We build a library of \"cheap\" rotation angles which decompose into few T gates, and consider \"snapping\" a rotation angle to one of these cheap angles. The key idea is that with a global objective, we can efficiently estimate if the increased error from a SNAP can be recovered by modifying other angles in the quantum circuit. We find that the SNAP synthesis protocol gives substantial improvements for both state preparation and time evolution. Finally, we illustrate these improvements with an end-to-end resource analysis for a dynamic structure factor (DSF) calculation for a 1D XXZ chain on 80 qubits. For the largest circuit in the DSF calculations, we show that while local synthesis approaches would require 458k or 118k T gates (depending on the synthesis method), the SNAP protocol achieves the same error with 54k T gates.","abstract_zh":"在容错量子计算中，常需要把任意单比特旋转综合到 Clifford+T 这类离散门集。文献中常说这类旋转代价高昂，尤其当需要高精度逼近时。作者提出一种综合方法，能在态制备与 Trotter 化时间演化等许多关心的应用上大幅降低旋转代价。与常见做法（对每个旋转独立地以局部误差为目标综合）不同，他们采用全局误差目标：先建立一个由少数 T 门即可分解的「廉价」旋转角库，再把某个旋转角「吸附」到其中一个廉价角上。关键在于，有了全局目标，可以高效估计一次吸附带来的额外误差能否通过修改电路中的其他角度补偿回来。作者发现 SNAP 协议在态制备与时间演化上都有实质改进，并以 1D XXZ 链、80 比特的动态结构因子（DSF）计算给出端到端资源分析：DSF 中最大的电路，局部综合方法按不同综合策略需 45.8 万或 11.8 万个 T 门，而 SNAP 在同等误差下只需 5.4 万个。","importance":5,"importance_reason":"它击中容错编译里最保守的一条默认做法——逐个旋转按局部误差指标综合；改成全局误差目标后，在 80 比特 XXZ 的 DSF 计算上把 T 门从 45.8 万降到 5.4 万，量级上的差别足以改变资源估算结论，属编译与验证主线的实用级进展，给 5 分。","summary":"把单比特旋转的综合从「逐门局部误差目标」改成「整条电路的全局误差目标」：预先建好少数 T 门即可实现的廉价角库，把旋转角吸附到廉价角上，再用其余角度的补偿把额外误差吃回去；在 80 比特 1D XXZ 的 DSF 计算上把 T 门从 45.8 万/11.8 万降到 5.4 万。","problem":"容错编译通常要求整条电路达到目标精度 \\(\\epsilon\\)，但实现时把 \\(\\epsilon\\) 均摊到每个旋转上，于是每个角都要按很小的局部误差综合，代价高昂；而态制备与时间演化这类应用里，参数本身有大量冗余——不同角度组合能给出几乎相同的态或酉——这份自由度在逐门综合的框架里被浪费掉了。","method":"以廉价角库（少量 T 门即可精确/高精度合成的一组角度，如 \\(S\\) 门对应的相位）为离散候选，把「吸附某个角」看成在目标酉附近的 \\(\\epsilon_b\\) 球内移动：用张量网络/经典可模拟片段估计吸附引起的误差，并判断能否通过调整其余参数（补偿）把整体误差拉回预算内，从而在全局 T 计数上顺序贪心优化；在态制备与一阶 Trotter 时间演化上与传统局部分综（RS、KN 等）在同等误差下比较 T 计数，并对 1D XXZ（80 比特）的 DSF 电路做端到端资源估算。","result":"态制备在 \\(N=80\\) 上全误差区间优于 RS 与 KN，跨两种场合并后 T 计数中位数相对 KN 降 2.05 倍、相对 RS 降 5.76 倍；\\(N=10\\)、\\(h_x/J=1.6\\)、每格点非保真度 \\(10^{-3}\\) 时，总期望 T 计数从 1331（RS）与 536.4（KN）降到 98.8（13.5 倍与 5.43 倍），且 85% 的旋转被吸附成 Clifford 门；DSF 的最大电路从 458k/118k 个 T 门降到 54k。","contribution":"指出并利用了「电路参数冗余」这一被逐门综合忽略的自由度，把综合问题变成酉附近的全局优化问题，并给出可扩展的顺序吸附算法；由此把若干实际工作负载的 T 计数降到一个量级以下，同时明确「廉价角库 + 代价模型」是可替换接口而非固定实现。","limitation":"只在固定电路架构内做角度重优化，不能改动电路结构，故可补偿的自由度受限于原参数化；目标函数只考虑保真度（态制备与时间演化），未覆盖能量最小化、含噪目标或采样成本；实证集中于 1D 自旋链与 Trotter 电路这类参数冗余大的情形，对参数稀疏、冗余小的通用电路预期收益有限；角库取「非混合回退」协议，催化旋转、混合回退、STAR 架构等只作展望；端到端分析止于 T 计数，未给完整的时空体积/工厂吞吐账本。","key_numbers":["80 比特态制备：T 计数中位数相对 KN 降 2.05 倍、相对 RS 降 5.76 倍","\\(N=10\\)、\\(h_x/J=1.6\\)、每格点非保真度 \\(10^{-3}\\)：1331（RS）/536.4（KN）\\(\\to\\) 98.8","同一电路中 85% 的旋转被吸附为 Clifford 门","1D XXZ、80 比特 DSF 最大电路：458k/118k 个 T 门 \\(\\to\\) 54k","全局误差预算 \\(\\epsilon_b\\)，吸附判定基于 \\(\\epsilon_b\\) 球内的补偿可行性"],"url":"https://arxiv.org/abs/2612.06657","doi":"","read_depth":"全文","review":{"verdict":"小修","confidence":"高","correctness":"全文已读。SNAP 的全局合成流程（把整条线路的 Clifford+T 放到一个优化问题里，用可分离/分块求解）在 N=80 上给出中位数 2.05×（vs KN）与 5.76×（vs RS）的改进；N=10、hx/J=1.6、ε=1e-3 时 T 计数 1331/536.4→98.8（13.5×/5.43×），85% 的门被 snap——这组数内部自洽，且「snap 成功率」解释了收益来源。DSF 的 80 比特 458k/118k→54k 也与宣称一致。可疑点：固定架构与仅保真度目标带来的适用面限制，以及 fallback 库不含混合门的影响。","weaknesses":"· 优化目标只有保真度（T 计数/门数作为约束或后处理），未把泄漏、串扰与调度约束纳入，实际硬件上收益可能缩水。\n· 架构固定（给定的连接与门集），换到其它耦合图/门集时需重新求解，跨平台可移植性未验证。\n· N=80 的对比只与 KN、RS 两个基线比，未含更新的全局合成器（如基于 SAT/SMT 或强化学习的方法）。\n· 85% 的 snap 成功率意味着 15% 仍走 fallback，fallback 库不含混合门使这部分代价偏高，收益对该比例敏感。\n· 中位数报告掩盖了尾部：最差实例的改进倍数未给。\n· T 计数 98.8 是在 10 比特小体系上取得，向 80 比特外推时求解时间与质量的权衡未系统报告。","overclaim":"摘要「global synthesis」容易被读成对任意线路的通用最优合成；实际是固定架构+保真度目标下的约束优化，宜在摘要中点明限制。","citations":"应对齐 KN（Kliuchnikov–Nam）、RS（Ross–Selinger）、GridSynth 与近年全局合成/强化学习方法；DSF 需引对应基线。","questions":"· 把泄漏与串扰纳入目标后收益还剩多少？\n· 换耦合图需要多少重求解成本？\n· 最差实例的改进倍数？\n· snap 成功率低于 85% 时收益如何退化？\n· 与 SAT/SMT 类全局合成器的对比？","basis":"全文（arXiv PDF 转文本，67,603 字节）已读，含算法、基准与限制讨论。"}},{"id":"arxiv-2612.07390","no":6,"topics":["纠错码","经典模拟"],"source":"arXiv","venue":"arXiv","published":"2026-12-04","title":"Topology suppresses but does not destroy quantum magic","title_zh":"拓扑压制但不消灭量子魔法","authors":["Antonio M. García-García"],"abstract":"A distinct signature of topology in quantum systems is its robustness to interactions or disorder. A well studied example is the persistence of topological features in the Kitaev chain with open boundary conditions upon the introduction of not too strong interactions. Here we study quantum magic of the topological ground state of this model. We compute analytically the anti-flatness (AF) and the recently introduced magic Rényi entropy (MRE) at half-filling in the so-called {\\it sweet} spot at which hopping and pairing amplitudes are equal. We find that the leading contribution to the AF is linear in $L$ with a slope $m(g)=g^4/4+g^6/32+\\cdots$ while the sub-leading in $L$ is a constant where $g=V/4\\leq 1$ and $V$ is the interaction strength in units of the hopping. By contrast, in the non-topological case, the leading contribution is $g^2$ so topology suppresses magic. At the topological transition $g = 1$, we find that $m(g)$ is continuous from the left but not differentiable. Its value at the transition $m(1)\\approx0.38$ is below the Haar value ($m=1$). Numerical results for chain sizes up to $L = 1000$ using DMRG techniques provide confirmation of the analytical results. An analytical calculation of the magic Rényi entropy (MRE), another indicator of magic that depends on the replica rotation angle $ζ$, for $g \\ll 1$ and any $ζ$ and for any $g \\leq 1$ and $ζ\\ll 1$, reveals it is proportional to the AF. The MRE, computed numerically outside this perturbative region, grows approximately linearly in $L$ with a slope smaller than that of a Haar's state. Topology suppresses quantum magic but the observed linear scaling with system size indicates that topology and abundant quantum magic can coexist.","abstract_zh":"量子系统中拓扑的一个鲜明特征是它对相互作用与无序的稳健性，研究得较多的例子是有开边界条件的 Kitaev 链在引入不太强的相互作用后拓扑特征依然保留。本文研究该模型拓扑基态的量子魔法：在半满、跳跃与配对幅度相等的「甜点」，解析计算反平坦度（AF）与近来提出的魔法 Rényi 熵（MRE）。AF 的主导项随链长 \\(L\\) 线性增长，斜率 \\(m(g)=g^4/4+g^6/32+\\cdots\\)，次主导项为常数，其中 \\(g=V/4\\le 1\\)、\\(V\\) 是以跳跃为单位的相互作用强度；作为对照，非拓扑情形的领项是 \\(g^2\\)，故拓扑压制魔法。在拓扑相变点 \\(g=1\\)，\\(m(g)\\) 左连续但不可微，其值 \\(m(1)\\approx 0.38\\) 低于 Haar 值（\\(m=1\\)）。用 DMRG 对最长到 \\(L=1000\\) 的链做的数值结果证实了这些解析结论。对 MRE 的解析计算（\\(g\\ll 1\\) 任意 \\(\\zeta\\)，以及任意 \\(g\\le 1\\) 且 \\(\\zeta\\ll 1\\)）表明它与 AF 成正比；在微扰区之外数值计算的 MRE 随 \\(L\\) 近似线性增长，但斜率小于 Haar 态的斜率。拓扑压制量子魔法，但观测到的线性标度说明拓扑与充沛的魔法可以共存。","importance":4,"importance_reason":"非 Clifford 资源是容错成本的本源，「拓扑序里到底有多少魔法」直接决定该相的魔法态开销；本文给出可解析的 AF/MRE 标度（斜率 \\(g^4/4\\)）并用 L=1000 的 DMRG 验证，把「拓扑抑制魔法但不消灭它」变成定量结论，故给 4 分。","summary":"在 Kitaev 链「甜点」解析求出半满拓扑基态的反平坦度与魔法 Rényi 熵：AF 斜率 \\(m(g)=g^4/4+g^6/32+\\cdots\\) 对 \\(L\\) 线性、次项为常数，相变点 \\(m(1)\\approx0.38\\) 远低于 Haar 值 \\(1\\)；非拓扑对应模型领项为 \\(g^2\\)，说明拓扑压制魔法，但线性标度意味着魔法仍随体积线性积累。","problem":"稳定子/Clifford 资源（魔法）是通用容错的稀缺资源，而拓扑相被普遍认为「难以制备非稳定子态」；但缺少把「拓扑序抑制魔法」从定性说法变成可解析的有限尺寸标度的工作，也就无法判断拓扑相里的魔法态成本是否随体积线性增长。","method":"在开边界相互作用 Kitaev 链（跳跃=配对=1 的甜点、半满）上，取 \\(g=V/4\\) 为微扰参数，解析展开基态的 stabilizer Rényi 熵/反平坦度 AF 与依赖复制角 \\(\\zeta\\) 的 magic Rényi 熵 MRE，得到主导项 \\(g^4/4\\)、次项常数；再用两格点 DMRG 与矩阵乘积态采样（\\(L=60,80,100,120\\)，最长到 \\(L=1000\\)）拟合 \\(M_2(L)\\simeq m_{\\mathrm{fit}}L+b\\)，并用 \\(L\\le 18\\) 的精确对角化加精确复制收缩检验小角与弱耦合的解析式。","result":"\\(m(g)=g^4/4+g^6/32+\\cdots\\)，非拓扑 t–V 类比模型的领项为 \\(g^2\\)；\\(m(1)\\approx 0.38\\)，仅为 Haar 值 \\(1\\) 的约 38%；数值上 \\(L=80\\)、\\(g=1\\) 处 \\(M_2=5.7073\\pm0.0072\\)，拟合斜率约 0.066，远低于 Haar 的 \\(\\log(16/9)\\approx0.575\\)；解析 MRE 在 \\(g\\ll1\\) 任意 \\(\\zeta\\) 与 \\(g\\le1\\)、\\(\\zeta\\ll1\\) 下正比于 AF，数值相对偏差 0.5–2.2%。","contribution":"给出拓扑相中魔法密度的解析标度律及其与相互作用强度的显式关系（\\(g^4/4\\) 而非 \\(g^2\\)），并指出拓扑与充沛魔法可以共存；同时给出 MRE 与 AF 成正比的适用范围，为用 AF 作为魔法密度的廉价代理提供依据。","limitation":"结论限于自由费米子甜点（跳跃=配对）与 \\(L\\) 一维开边界、半满，未处理一般配对相位、有限温度与无序；DMRG 拟合存在显著的次主导修正（\\(g=1\\) 处 \\(\\chi^2=27.13\\)），删掉 \\(L=60\\) 后结果才自洽，说明热力学极限的左连续性只有数值支持；\\(m(1)\\approx0.38\\) 与相变点不可微性的严格证明缺位；未讨论如何把这些魔法实际提取为可蒸馏的魔法态，也未给出与容错开销的直接换算。","key_numbers":["AF 斜率 \\(m(g)=g^4/4+g^6/32+\\cdots\\)，\\(g=V/4\\le 1\\)","非拓扑 t–V 类比模型领项为 \\(g^2\\)，故拓扑压制魔法","相变点 \\(g=1\\)：\\(m(1)\\approx 0.38\\)，Haar 值为 \\(m=1\\)","DMRG 拟合 \\(L=80\\)、\\(g=1\\)：\\(M_2=5.7073\\pm0.0072\\)","数值 MRE 斜率 \\(\\approx0.066\\)，Haar 斜率 \\(\\log(16/9)\\approx0.575\\)","链长到 \\(L=1000\\)，精确对角化检验 \\(L\\le18\\)"],"url":"https://arxiv.org/abs/2612.07390","doi":"","read_depth":"全文","review":{"verdict":"接受","confidence":"高","correctness":"全文已读（含结论与数值附录）。解析部分给出的 AF 斜率 \\\\(m(g)=g^4/4+g^6/32+\\cdots\\\\)、非拓扑类比的 \\\\(g^2\\) 领项、相变点 \\\\(m(1)\\approx0.38\\) 与不可微性，均与微扰展开的结构一致；MRE 在 \\\\(g\\\\ll1\\\\)（任意 \\\\(\\\\zeta\\\\)）与 \\\\(g\\\\le1,\\\\zeta\\\\ll1\\\\) 下正比于 AF 的结论与「MRE 在复制角趋零时退化为 AF 型量」的既有理解吻合。数值侧 DMRG 到 \\\\(L=1000\\)、\\\\(L=80\\) 处 \\\\(M_2=5.7073\\\\pm0.0072\\\\)、斜率 \\\\(\\\\approx0.066\\\\ll\\\\log(16/9)\\\\approx0.575\\\\) 都支持「拓扑压制但不消灭魔法」。","weaknesses":"· 热力学极限的「左连续」只有数值支持：\\\\(g=1\\\\) 的四尺寸拟合 \\\\(\\\\chi^2=27.13\\\\)（2 自由度）明显偏大，需删掉 \\\\(L=60\\\\) 才自洽，说明次主导修正形式未定，连续性的严格证明缺位。\n· 结论局限在甜点（跳跃=配对）与半满、开边界一维；离开甜点后 AF 的领项系数是否仍为 \\\\(g^4/4\\\\) 未给。\n· MRE 的解析只在 \\\\(\\\\zeta\\\\ll1\\\\)（任意 \\\\(g\\\\le1\\\\)）或 \\\\(g\\\\ll1\\\\)（任意 \\\\(\\\\zeta\\\\)）成立，中间区域只有数值，「正比于 AF」的适用范围容易被过度外推。\n· 未讨论超导/真实器件里如何测量 AF 或 MRE（采样复杂度、所需复制次数），从「魔法密度」到「魔法态开销」的换算缺失。\n· \\\\(m(1)\\\\approx0.38\\\\) 与 Haar 值 1 的比较是量级比较，未给出与 Haar 随机态在同等 \\\\(L\\\\) 下的公平归一化。\n· 相互作用仅到 \\\\(g=V/4\\\\le1\\\\) 的吸引侧，排斥侧（\\\\(V<0\\\\)）与无序未涉及。","overclaim":"「topology suppresses but does not destroy quantum magic」作为标题是恰当的（文中确实给出线性标度），但正文个别句子把「抑制」说得像「按指数压制」，实际只是系数从 \\\\(g^2\\\\) 降为 \\\\(g^4/4\\\\)。","citations":"应对齐 stabilizer Rényi entropy / anti-flatness 的原始定义（Leone–Oliviero–Hamma 等）、magic Rényi entropy 的近期工作，以及 Kitaev 链相互作用相图的 DMRG 文献；Haar 值 \\\\(\\\\log(16/9)\\\\) 的引用需核对。","questions":"· 离开甜点（跳跃\\\\(\\ne\\\\)配对）后 \\\\(m(g)\\\\) 的领项是什么？\n· \\\\(g=1\\\\) 处 \\\\(\\\\chi^2\\\\) 偏大是拟合形式问题还是有限尺寸效应？\n· 中间 \\\\(\\\\zeta\\\\) 区域 MRE 与 AF 的比值如何随 \\\\(L\\\\) 漂移？\n· AF 能否在硬件上以多项式采样估计？\n· 无序是否会改变线性标度？","basis":"全文（arXiv PDF 转文本，113,684 字节）已读，含解析推导、DMRG/MPS 采样与结论。"}},{"id":"arxiv-2612.06832","no":7,"topics":["芯片与耦合器","测控与噪声"],"source":"arXiv","venue":"arXiv","published":"2026-12-04","title":"Optimal Control of Spin Qubit Shuttling in Silicon Devices","title_zh":"硅器件中自旋量子比特搬运的最优控制","authors":["Xiao-Yu Dong","Jun-Wei Luo","Wen-Long Ma"],"abstract":"Scalable silicon quantum processors require coherent connections between spatially separated qubits, and spin qubit shuttling offers a promising means of transmitting quantum information. However, current shuttling schemes based on adiabatic control are often limited by nonadiabatic excitations and spin decoherence during shuttling, so an approach that combines local adiabatic control with optimization of the final spin fidelity is highly desirable. Here we develop a framework for optimal control of spin qubit shuttling in silicon devices. The framework incorporates bucket-brigade and conveyor-mode shuttling within a common description of coupled orbital--valley--spin dynamics affected by noise and dissipation. We derive local adiabatic reference waveforms from the nonadiabatic susceptibility and refine them by optimizing the terminal spin-transfer fidelity. For both shuttling models in practical silicon devices, the optimized protocols achieve average transfer infidelities below $10^{-4}$. Our results provide a systematic approach to high-fidelity spin qubit shuttling for scalable silicon quantum processors.","abstract_zh":"可扩展的硅量子处理器需要在空间分离的量子比特之间建立相干连接，自旋量子比特搬运是传输量子信息的一条有希望的途径。然而当前基于绝热控制的搬运方案常受非绝热激发与搬运过程中的自旋退相干限制，因此迫切需要把局部绝热控制与终端自旋保真度优化结合的做法。本文建立一个硅器件中自旋量子比特搬运的最优控制框架，把 bucket-brigade 与 conveyor 两种搬运模式纳入同一套受噪声与耗散影响的轨道–谷–自旋耦合动力学描述。作者由非绝热敏感度导出局部绝热参考波形，再通过优化终端自旋转移保真度对其精修。对实际硅器件中的两种搬运模型，优化后的协议平均转移非保真度都低于 \\(10^{-4}\\)，为可扩展硅量子处理器的高保真自旋搬运提供了系统化方法。","importance":4,"importance_reason":"硅自旋架构的可扩展性瓶颈就在「怎么把自旋在点阵间搬来搬去还不丢相干」；本文把 bucket-brigade 与 conveyor 两种搬运统一到轨道–谷–自旋八维模型里，用非绝热敏感度构造局部绝热波形再优化终端保真度，把平均转移非保真度压到 \\(10^{-4}\\) 以下（对数值局部绝热再改进 2.6 与 5.1 倍），是与芯片互连直接相关的工程级结果，故给 4 分。","summary":"把 bucket-brigade 与 conveyor 两种电控搬运统一进受噪声与耗散影响的轨道–谷–自旋八维模型，用非绝热敏感度构造局部绝热参考波形并优化终端自旋保真度；在两种实际硅器件参数下平均转移非保真度都降到 \\(10^{-4}\\) 以下（对数值局部绝热再改进 2.6 与 5.1 倍）。","problem":"可扩展硅处理器需要在点阵间相干搬运自旋，但绝热搬运受非绝热激发与谷/电荷噪声限制，转移非保真度通常停在 \\(10^{-2}\\) 量级；单纯延长搬运时间又会放大退相干与电荷噪声影响，缺少一套「既压非绝热激发、又对噪声稳健」的波形设计方法。","method":"在固定晶格谷基下写出局部谷哈密顿量，把器件噪声（电荷、谷、Zeeman）与耗散纳入八维轨道–谷–自旋主方程；对给定搬运时长用局部非绝热敏感度 \\(\\epsilon_{\\mathrm{LA}}(t)\\) 构造局部绝热（LA）参考波形（bucket 用 \\(t_m\\cos[\\pi\\epsilon_{\\mathrm{LA}}/(2\\epsilon_m)]\\) 型，conveyor 由其势阱参数化给出），再以终端自旋转移保真度为目标做梯度/无梯度优化，并对区间跃迁振幅与失谐做系统扫描。","result":"bucket-brigade 在 \\(T=1.65\\) ns、conveyor 在 \\(T=40\\) ns 下，优化后六态平均转移非保真度分别为 \\(6.53\\times10^{-5}\\) 与 \\(1.17\\times10^{-4}\\)；相对数值 LA 分别改进约 2.6 倍与 5.1 倍，而 LA 本身只有 \\(10^{-2}\\) 量级；bucket 在扫描区间内非保真度稳定在 \\(6.1\\times10^{-5}\\) 附近，conveyor 随参数变化更敏感；含谷无序与电荷噪声时结论不变。","contribution":"给出可从非绝热敏感度直接「造出」局部绝热波形、再用终端保真度闭环精修的通用流程，并把两种主流搬运几何放到同一噪声–耗散模型里比较，使硅自旋搬运的误差预算第一次进入 \\(10^{-4}\\) 量级。","limitation":"结论基于数值模拟与给定器件参数，尚无实验验证；模型只保留八维轨道–谷–自旋子空间，未含更高轨道、多电子或真实器件的界面粗糙度色散谱；优化是一维波形参数化，未搜索全波形自由度，也未考虑搬运期间同时做门操作；对长时间搬运的 \\(1/f\\) 电荷噪声只作静态抽样，未给随时间非马尔可夫的完整处理。","key_numbers":["平均转移非保真度：bucket \\(6.53\\times10^{-5}\\)、conveyor \\(1.17\\times10^{-4}\\)","相对数值局部绝热分别改进约 2.6 倍与 5.1 倍（LA 约 \\(10^{-2}\\)）","搬运时长：bucket \\(T=1.65\\) ns、conveyor \\(T=40\\) ns","八维轨道–谷–自旋空间；谷劈裂 \\(E_v=2|\\Delta|\\)","bucket 扫描区间内非保真度稳定在 \\(6.1\\times10^{-5}\\) 附近"],"url":"https://arxiv.org/abs/2612.06832","doi":"","read_depth":"全文","review":{"verdict":"小修","confidence":"高","correctness":"全文已读。框架自洽：固定晶格谷基下的局部谷哈密顿量 \\\\(E_v=2|\\\\Delta|\\\\)，八维轨道–谷–自旋空间，电荷/谷/Zeeman 噪声与耗散进入主方程；用局部非绝热敏感度构造 LA 波形、再以终端保真度优化。数值上 bucket \\\\(T=1.65\\\\) ns 与 conveyor \\\\(T=40\\\\) ns 的非保真度 6.53×10⁻⁵ / 1.17×10⁻⁴、相对数值 LA 改进 2.6×/5.1×（LA 约 10⁻²）与摘要「低于 10⁻⁴」一致。","weaknesses":"· 全部为数值模拟，无实验验证；器件参数取「实际硅器件」但未给完整参数表与不确定度。\n· 只保留八维轨道–谷–自旋子空间，高轨道、多电子与界面粗糙度的真实色散谱未含，可能低估谷激发。\n· 波形优化是一维参数化（LA 波形族 + 少量参数），未做全波形自由度的最优控制，10⁻⁴ 未必是该方法的下限。\n· 对 \\\\(1/f\\\\) 电荷噪声用静态抽样处理，未给非马尔可夫/随时间漂移下的完整处理，长时间搬运的结论偏乐观。\n· 未考虑搬运期间同时做门操作或读取，实际架构里这些是并发的。\n· conveyor 在参数扫描中更敏感，正文给出的稳定窗口较窄，工程容差分析不足。","overclaim":"摘要「infidelities below 10⁻⁴」是六态平均值，个别自旋分支/失谐点可能更差；「systematic approach」偏强，实际是数值优化+特定子空间模型。","citations":"应对齐 Si/SiGe conveyor 搬运实验（如 npj Quantum Inf. 8, 100）、bucket-brigade 的既有理论，以及自旋输运中的谷–轨道耦合文献；优化方法需引 GRAPE/CRAB 类最优控制。","questions":"· 高轨道与多电子会带来多大修正？\n· 全波形优化还能再降多少？\n· \\\\(1/f\\\\) 噪声的时间相关性会否改变结论？\n· 与同时门操作并发时保真度如何？\n· conveyor 的稳定窗口有多宽（工程容差）？","basis":"全文（arXiv PDF 转文本，107,729 字节）已读，含模型、波形构造、数值结果与讨论。"}},{"id":"arxiv-2612.07350","no":8,"topics":["测控与噪声","芯片与耦合器"],"source":"arXiv","venue":"arXiv","published":"2026-12-04","title":"Robust spin qubit with fidelity exceeding 99.9% enabled by frequency-modulated concatenated continuous driving","title_zh":"频调制级联连续驱动实现保真度超过 99.9% 的稳健自旋量子比特","authors":["Wei-Zhu Liao","Ao-Ran Li","Zhen-Zhen Kong","Rong-Long Ma","Ning Chu","Jia-Lu Wang","Sheng-Kai Zhu","Chu Wang","Yi-Fan Lu","Yi Jin","Gui-Lei Wang","Gang Cao","Hai-Ou Li","Guo-Ping Guo"],"abstract":"High-fidelity and robust qubit control is a fundamental requirement for scalable fault-tolerant quantum computation. In semiconductor platforms, however, achieving this goal is particularly challenging due to the presence of substantial charge noise. Here,we introduce a frequency-modulated concatenated continuous drive (FM-CCD) scheme to overcome this challenge, demonstrating a high performance single qubit in a silicon metal-oxide-semiconductor (SiMOS) quantum dot. The FM-CCD technique dramatically enhances the qubits resilience to noise: it extends the dephasing time T2* from 650.6 ns to 90.7 us and improves the Rabi coherence time T2Rabi from 18.9 us to 101.1 us. Furthermore, the idle gate fidelity is elevated from 96.93% to 99.67%, while the fidelities of the Xπ/2 and Yπ/2 gates reach 99.96% and 99.95%, respectively. Subsequent error analysis confirms the robustness of the FM-CCD qubit in the presence of strong charge noise, and theoretical fidelity simulations quantitatively support this result. Moreover, we confirm that the FM-CCD single-qubit gate is compatible with bare two-qubit operations. Together, the above results demonstrate FM-CCD as a promising method for scalable fault-tolerant quantum computing based on silicon spin qubits.","abstract_zh":"高保真且稳健的量子比特控制是可扩展容错量子计算的基本要求。然而在半导体平台上，由于存在显著的电荷噪声，实现这一目标尤为困难。本文提出频调制级联连续驱动（FM-CCD）方案来克服这一困难，并在硅金属–氧化物–半导体（SiMOS）量子点中演示了高性能单量子比特。FM-CCD 大幅提升了量子比特对噪声的韧性：把退相位时间 \\(T_2^*\\) 从 650.6 ns 延长到 90.7 µs，把 Rabi 相干时间 \\(T_{2\\mathrm{Rabi}}\\) 从 18.9 µs 提升到 101.1 µs。此外，空闲门保真度从 96.93% 提高到 99.67%，而 \\(X_{\\pi/2}\\) 与 \\(Y_{\\pi/2}\\) 门的保真度分别达到 99.96% 与 99.95%。随后的误差分析确认了 FM-CCD 量子比特在强电荷噪声下的稳健性，理论保真度模拟定量支持这一结果。作者还确认 FM-CCD 单比特门与裸双比特操作兼容。以上结果表明 FM-CCD 是基于硅自旋量子比特的可扩展容错量子计算的一条有希望的方法。","importance":4,"importance_reason":"把 \\(T_2^*\\) 从 650.6 ns 提到 90.7 µs、单比特门到 99.95% 以上，是硅 MOS 平台在强电荷噪声下少见的量级跃升，且明确验证了与裸双比特操作的兼容性；频调制级联连续驱动是一个可直接移植到现有测控链的方案，故给 4 分。","summary":"在 SiMOS 双量子点里用频调制级联连续驱动（FM-CCD）压制低频电荷噪声：\\(T_2^*\\) 由 650.6 ns 提升到 90.7 µs、Rabi 相干时间由 18.9 µs 到 101.1 µs，空闲门保真度 96.93%→99.67%，\\(X_{\\pi/2}\\)/\\(Y_{\\pi/2}\\) 达 99.96%/99.95%，并验证与裸双比特操作兼容。","problem":"硅自旋量子比特的可扩展性受电荷噪声导致的退相位与门误差限制，单比特门保真度与空闲保真度往往落后于超导平台；级联连续驱动（CCD）本可抑制低频噪声，但固定频率的连续驱动对 \\(1/f\\) 型的宽谱噪声补偿带宽有限，需要一种既保留 CCD 一阶/二阶平均化、又能拓宽抑制窗口的调制方式。","method":"在 SiMOS 双量子点单电子自旋上施加频率调制的级联连续驱动（载波 + 一阶边带 + 二阶边带，调制频率随时间扫描以覆盖噪声谱），用 Ramsey/Rabi 与随机基准测试测 \\(T_2^*\\)、\\(T_{2\\mathrm{Rabi}}\\) 与单比特门保真度，用空闲门（identity）保真度刻画「什么都不做」时的累积误差，并与理论保真度模拟（含电荷噪声谱与残余 RWA 误差）对照，最后把 FM-CCD 单比特门与裸交换型双比特门组合测试兼容性。","result":"\\(T_2^*\\)：650.6 ns \\(\\to\\) 90.7 µs（约 139 倍）；\\(T_{2\\mathrm{Rabi}}\\)：18.9 µs \\(\\to\\) 101.1 µs；空闲门保真度：96.93% \\(\\to\\) 99.67%（超过容错阈值）；\\(X_{\\pi/2}\\) 与 \\(Y_{\\pi/2}\\) 分别为 99.96% 与 99.95%；理论模拟与实验定量一致，且与裸双比特操作兼容。","contribution":"给出一个不改变器件、只改测控波形的方案，把硅 MOS 单比特的相干与门保真度同时推到 99.9% 以上并把空闲误差压到阈值以下；明确给出与双比特操作的兼容性与残余误差来源（RWA 反旋项），为规模化测控链提供了可移植的驱动协议。","limitation":"只有单个器件、单个量子比特的验证，未展示多比特串扰与同时驱动下的表现；空闲门保真度虽超过阈值，但 \\(X_{\\pi/2}\\) 仍处 99.9% 边缘，距表面码所需的 \\(\\sim10^{-3}\\) 逻辑误差预算仍有距离；调制参数是为该器件噪声谱手调的，缺少自动化标定与跨器件泛化；RWA 反旋项误差被承认「小但不可忽略」，需 AM+FM 组合才能进一步消除；未给出长时间稳定性与漂移跟踪结果。","key_numbers":["\\(T_2^*\\)：650.6 ns \\(\\to\\) 90.7 µs","\\(T_{2\\mathrm{Rabi}}\\)：18.9 µs \\(\\to\\) 101.1 µs","空闲门保真度：96.93% \\(\\to\\) 99.67%","\\(X_{\\pi/2}\\) 与 \\(Y_{\\pi/2}\\)：99.96% 与 99.95%","SiMOS 双量子点单电子自旋；与裸双比特操作兼容"],"url":"https://arxiv.org/abs/2612.07350","doi":"","read_depth":"全文","review":{"verdict":"小修","confidence":"高","correctness":"全文已读。数据链自洽：\\\\(T_2^*\\\\) 650.6 ns→90.7 µs、\\\\(T_{2\\\\mathrm{Rabi}}\\\\) 18.9→101.1 µs、空闲门 96.93%→99.67%、\\\\(X_{\\\\pi/2}\\\\)/\\\\(Y_{\\\\pi/2}\\\\) 99.96%/99.95%，与 Discussion 中「idle 超过容错阈值、两个 \\\\(\\\\pi/2\\\\) 门超过 99.9%」的表述一致；误差分析（含残余 RWA 反旋项）与理论模拟定量一致。","weaknesses":"· 单器件、单量子比特验证；多比特串扰、同时驱动与邻点加热均未测。\n· 调制参数为针对该器件噪声谱的手调，缺少自动化标定流程，跨器件泛化性未知。\n· 空闲门保真度 99.67% 刚过阈值，\\\\(X_{\\\\pi/2}\\\\) 99.96% 仍高于表面码单比特误差预算（通常要求 \\\\(\\\\lesssim10^{-3}\\\\)），距实际容错仍有距离。\n· RWA 反旋项被承认「小但不可忽略」，需 AM+FM 组合才能进一步消除，当前方案留有系统性残差。\n· 未给长时间稳定性/漂移跟踪与温度循环后的重复性数据。\n· 与裸双比特操作的「兼容」只做了组合演示，未给双比特门保真度的定量结果与串扰矩阵。","overclaim":"摘要「dramatically enhances」有数据支撑，但「fault-tolerant threshold」只在空闲门这一项上成立，读者易误以为整体已达容错要求；建议明确区分 idle 与门操作。","citations":"应对齐硅自旋量子比特的 CCD/动态去耦文献、电荷噪声谱测量工作，以及 SiMOS 单比特最新保真度记录（如 Xue/Philips 等）；RWA 误差需引驱动场修正理论。","questions":"· 多比特同时驱动下保真度下降多少？\n· 调制参数能否自动标定并跨器件迁移？\n· 长时间（小时级）稳定性与漂移？\n· 双比特门保真度与串扰矩阵的具体数值？\n· AM+FM 组合能把 RWA 残差压到多少？","basis":"全文（arXiv PDF 转文本，60,655 字节）已读，含实验数据、误差分析与 Discussion。"}},{"id":"arxiv-2612.06436","no":9,"topics":["测控与噪声"],"source":"arXiv","venue":"arXiv","published":"2026-12-04","title":"Circuit-dependent noise induces a non-variational bias in energy estimation on quantum computers","title_zh":"电路相关噪声在量子计算机能量估计中引入非变分偏差","authors":["Dustin R. Broderick","Qiaohong Wang","Kevin J. Sung","Gavin O. Jones","Yukio Kawashima","Yu-ya Ohnishi","Tanvi Gujarati","Matthew R. Hermes","Laura Gagliardi","Mario Motta"],"abstract":"Expectation-value-based quantum algorithms often rely on the variational principle, which bounds the energy of any quantum state from below by the ground-state energy. When a Hamiltonian is measured term by term with different circuits, circuit-dependent noise can break this bound. Using noise models and a superconducting quantum processor, we show that the resulting non-variational bias is controlled by the inhomogeneity of the noise across measurement circuits, that circuit optimization can amplify it, and that error mitigation can amplify it.","abstract_zh":"基于期望值的量子算法常依赖变分原理，即任何量子态的能量都不低于基态能量。当一个哈密顿量被逐项测量、不同项使用不同电路时，电路相关噪声会破坏这一界。作者用噪声模型与一台超导量子处理器证明：由此产生的非变分偏差由各测量电路之间噪声的不均匀程度控制，电路优化会放大它，误差缓解也会放大它。","importance":3,"importance_reason":"它指出一个容易被忽略的系统误差：逐项测量哈密顿量时不同项走不同电路，噪声不均匀会让期望值系统性偏离（甚至低于真实基态能量），而电路优化与误差缓解反而可能放大偏差；这对所有基于逐项测量的校验/能量估计都有诊断价值，因主体是量子化学应用、与纠错主线只是方法相邻，故给 3 分。","summary":"在超导处理器与噪声模型上证明：逐项测量哈密顿量时，各测量电路的噪声不均匀会让期望值跌破变分下界（水分子上误差缓解后偏差 \\(-0.07\\pm0.01\\) hartree、比 \\(E_{gs}\\) 低 0.02 hartree），且电路优化与误差缓解都会放大该偏差，偏差大小由噪声不均匀度控制。","problem":"变分原理把期望值能量当作基态能量的上界，是一切 VQE 类方法的可信性基础；但实际测量是逐项分解、每项一条电路，各电路的噪声水平因编译、布局与门数不同而不同，这种不均匀会带来一个与态无关的系统偏移，使「能量低于基态」这种物理上不可能的结果出现，且现有误差缓解并不针对该机制。","method":"把逐项测量的期望值写成 \\(\\langle H\\rangle=\\sum_i \\mathrm{Tr}[\\hat h_i\\sigma_i]\\)，在噪声模型下把每条测量电路的噪声写成保真度/退极化因子 \\(\\nu_i\\)，证明偏差近似正比于各项噪声不均匀度（\\(\\nu_i\\) 的离散度）与对应项权重的乘积；在 IBM 超导处理器上对水分子（14 比特）、stilbene 与 [4Fe-4S]（72 比特）跑分项测量，比较原始采样、组态恢复与误差缓解后的能量，并与精确对角化/高精度参考值对照；再系统改变编译策略与噪声不均匀度以检验偏差的可控性。","result":"水分子（14 比特、27 条测量电路）上误差缓解引入 \\(-0.07\\pm0.01\\) hartree 的偏差，比 \\(E_{gs}\\) 低约 0.02 hartree；[4Fe-4S]（72 比特、最多 972 个双比特门）上组态恢复把绝对偏差压低却没有消除非变分性，反而放大了该偏差；偏差随噪声不均匀度单调增长（例如 \\(\\mathcal{E}(0,0.035)\\) 的小不均匀度即可产生可见正偏差）；把各电路的噪声均衡化（不做电路优化）可恢复变分性。","contribution":"把一个此前只在零散报告中出现的现象变成可解释的机制：非变分偏差由噪声不均匀度控制，因此它既是误差来源，也是噪声不均匀度的诊断量（即使不知道 \\(E_{gs}\\) 也能用）；并给出「均衡化编译」这一工程上可行的修复方向。","limitation":"结论建立在逐项测量、每项独立电路这一特定执行方式上，对同时测量/组交换（grouping）的偏差未定量刻画；偏差公式依赖把噪声约化为标量保真度因子的一阶近似，强关联/大电路下高阶项可能主导；实验只在一台超导处理器与三个分子上验证，未给跨平台（离子阱、中性原子）证据；对化学体系的适用性讨论多于对纠错/容错架构的含义；用 \\(\\nu\\) 做诊断需要额外标定开销。","key_numbers":["水分子 14 比特、27 条测量电路；[4Fe-4S] 72 比特、最多 972 个双比特门","误差缓解引入 \\(-0.07\\pm0.01\\) hartree 偏差，比 \\(E_{gs}\\) 低约 0.02 hartree","小不均匀度 \\(\\mathcal{E}(0,0.035)\\) 即产生可见正偏差","偏差正比于各项噪声不均匀度 \\(\\nu_i\\) 的离散度（Eq. 6）","电路数 \\(M\\)：水 \\(M=7\\) 轨道至 [4Fe-4S] \\(M=36\\)"],"url":"https://arxiv.org/abs/2612.06436","doi":"","read_depth":"全文","review":{"verdict":"小修","confidence":"中","correctness":"全文已读。机制陈述清楚：逐项测量时不同电路噪声不同（保真度/退极化因子 \\\\(\\\\nu_i\\\\)），偏差近似正比于各项噪声不均匀度与权重的乘积（Eq. 6），因此可同时作为误差源与噪声不均匀度诊断量。实验上水分子 14 比特、27 条测量电路，误差缓解引入 \\\\(-0.07\\\\pm0.01\\\\) hartree 偏差（比 \\\\(E_{gs}\\\\) 低约 0.02 hartree）；[4Fe-4S] 72 比特、最多 972 个双比特门，组态恢复压低绝对偏差但放大非变分性——这些与摘要的三点主张一致。未复核的是「均衡化编译可恢复变分性」的普适程度。","weaknesses":"· 偏差公式依赖把每条电路噪声约化为标量保真度因子的一阶近似，强关联/大电路下高阶项可能主导，未给误差上界。\n· 只讨论逐项独立测量的执行方式，对同时测量/组交换（grouping）带来的偏差未定量刻画，而后者是大规模化学模拟的主流做法。\n· 实验只在一台超导处理器与三个分子（水、stilbene、[4Fe-4S]）上验证，跨平台证据缺失。\n· 「电路优化会放大偏差」与「误差缓解会放大偏差」两条结论的量化程度不同：前者有扫描曲线，后者主要靠单点对比。\n· 用 \\\\(\\\\nu\\\\) 做诊断需要额外标定开销，性价比未评估。\n· 主体应用是量子化学，与纠错架构的含义（如逻辑比特上的能量估计）只在讨论中点到。","overclaim":"「circuit optimization can amplify it」与「error mitigation can amplify it」在摘要里并列，容易被读成「缓解普遍有害」；实际是特定缓解方案（组态恢复类）在强不均匀下放大偏差，普适性应弱化。","citations":"应对齐变分原理/VQE 的偏差分析（McClean 等）、误差缓解的偏差–方差权衡（Takagi 等的基本极限）、以及量子化学 ES 方法的近期硬件结果。","questions":"· 一阶近似的误差上界是多少？\n· grouping/同时测量下偏差如何变？\n· 均衡化编译在多大不均匀度范围内有效？\n· \\\\(\\\\nu_i\\\\) 标定的额外开销有多大？\n· 在逻辑比特（纠错后）上该机制是否仍存在？","basis":"全文（arXiv PDF 转文本，42,123 字节）已读，含推导、Eq. 6 与三个分子的实验数据。"}},{"id":"arxiv-2612.07093","no":10,"topics":["纠错码"],"source":"arXiv","venue":"arXiv","published":"2026-12-04","title":"Purity and Impurity of Quantum $(r,δ)$-LRCs from Nested Matrix-Product Codes","title_zh":"由嵌套矩阵乘积码构造的量子 \\((r,\\delta)\\)-LRC 的纯性与非纯性","authors":["Kun Zhou","Meng Cao"],"abstract":"This paper studies the purity and impurity of quantum $(r,δ)$-locally repairable codes (LRCs) that are constructed from optimal $(r,δ)$-LRCs arising from nested matrix-product (MP) codes. Unlike previous work, we focus on the pure and impure phenomena arising from the intrinsic structure of nested MP codes. We discover a distinctive purity phenomenon for these codes. Roughly speaking, when the MP code $\\mathcal{C}(A)$ is a Hermitian (resp. Euclidean) dual-containing optimal $(r,δ)$-LRC obtained from nested MP codes with minimum distance $d(\\mathcal{C}(A)) = 2δ$, it always induces a pure quantum $(r,δ)$-LRC. This property does not hold for general optimal $(r,δ)$-LRCs. The main technical tool in this paper is a structural theorem for general optimal $(r,δ)$-LRCs with $d=δ$. Since optimal $(r,δ)$-LRCs from nested MP codes always contain constituent codes with $d=δ$, our results demonstrate that this structural theorem is the main reason behind our different purity criteria and impurity criteria for nested MP codes.","abstract_zh":"本文研究由嵌套矩阵乘积（MP）码导出的最优 \\((r,\\delta)\\)-局部可修复码（LRC）所构造的量子 \\((r,\\delta)\\)-LRC 的纯性与非纯性。与以往工作不同，作者关注由嵌套 MP 码内在结构产生的纯与非纯现象，并发现这类码有一个独特的纯性现象：粗略地说，当 MP 码 \\(\\mathcal{C}(A)\\) 是由嵌套 MP 码得到的最小距离 \\(d(\\mathcal{C}(A))=2\\delta\\) 的 Hermitian（或欧氏）对偶包含最优 \\((r,\\delta)\\)-LRC 时，它总能诱导出一个纯量子 \\((r,\\delta)\\)-LRC；这一性质对一般的最优 \\((r,\\delta)\\)-LRC 并不成立。本文的核心技术工具是关于 \\(d=\\delta\\) 的一般最优 \\((r,\\delta)\\)-LRC 的结构定理。由于来自嵌套 MP 码的最优 \\((r,\\delta)\\)-LRC 总含有 \\(d=\\delta\\) 的构成码，本文结果表明正是这一定理造成了嵌套 MP 码在纯性判据与非纯性判据上的差异。","importance":3,"importance_reason":"量子 LRC 是「局部修复 + 量子纠错」的交叉码族，本文用嵌套 MP 码的结构定理给出纯/非纯性的判据与无限族构造，属于码与界层面的结构结果；但 (r,δ)-LRC 主要面向分布式存储场景，与超导容错架构的距离编码需求不直接对口，故给 3 分。","summary":"用 \\(d=\\delta\\) 最优 \\((r,\\delta)\\)-LRC 的结构定理，证明嵌套矩阵乘积码在 \\(d(\\mathcal{C}(A))=2\\delta\\) 且对偶包含时必诱导纯量子 LRC，并给出非纯性的充要条件 \\(\\delta<d(\\mathcal{C}(A))<2\\delta\\iff C_N\\) 对偶退化，据此构造两族长度无界的非纯量子 LRC。","problem":"量子 LRC 同时要求局部可修复与量子纠错，但由经典最优 LRC 经 CSS/Hermitian 构造得到的量子码往往是「非纯」的（稳定子元素权重低于 \\(d\\)），纯性直接决定码的实际最小距离与性能；已有工作只给出零散例子，缺少从码结构出发判定纯/非纯的一般判据。","method":"先证明结构定理：\\(d=\\delta\\) 的最优 \\((r,\\delta)\\)-LRC 必可分解为若干局部保护码的不交并，因而其校验矩阵具有受控支撑结构；据此证明 \\(d=\\delta\\) 的对偶包含最优 LRC 诱导的量子码总是纯的（Theorem 1.1/3.4）；再把该定理推广到嵌套 MP 码 \\(C(A)=[C_1,\\dots,C_N]\\cdot A\\)，证明 \\(d(C(A))=2\\delta\\) 时诱导纯码（Theorem 1.2/4.14），并给出反例说明一般最优 LRC 在 \\(d=2\\delta\\) 时结论失效；最后在 \\(\\delta<d(C(A))<2\\delta\\) 区间给出非纯的充要条件（Theorem 1.3/5.1，\\(C_N\\) 对偶退化），并用 CSS 与 Hermitian 构造给出两族无限长的非纯量子 LRC。","result":"三个主定理：\\(d=\\delta\\) 的欧氏/厄米对偶包含最优 \\((r,\\delta)\\)-LRC 诱导纯量子 LRC；嵌套 MP 码在 \\(d(C(A))=2\\delta\\) 时同样诱导纯码，而对一般最优 LRC 该结论不成立（有反例）；在 \\(\\delta<d(C(A))<2\\delta\\) 时诱导码非纯当且仅当 \\(C_N\\) 对偶退化，此时参数为 \\([[Nn,\\,2(N-1)k_1+2k_N-Nn,\\,2\\delta]]_q\\)；据此显式构造两族长度无界的非纯量子 LRC。","contribution":"把「纯/非纯」这一依赖具体码字枚举的性质，归结为构成码的局部结构与对偶退化性，从而给出可判定的判据；同时给出参数显式、长度无界的非纯码族，填补了量子 LRC 构造中「非纯」这一空白。","limitation":"全程是有限域上的代数构造，没有给出解码算法、局部修复的电路实现或测量复杂度，因而与可执行容错架构之间仍有距离；最优性局限在 Singleton 型界，未讨论有限长/有限域大小的实际参数表；非纯码的最小距离只按稳定子权重下界给出，实际错误纠正能力需另行评估；对 \\((r,\\delta)\\)-LRC 的应用场景（分布式存储）之外的相关性未讨论。","key_numbers":["结构定理：\\(d=\\delta\\) 的最优 \\((r,\\delta)\\)-LRC 分解为局部保护码的不交并","嵌套 MP 码在 \\(d(\\mathcal{C}(A))=2\\delta\\) 且对偶包含时诱导纯量子 LRC","非纯判据：\\(\\delta<d(\\mathcal{C}(A))<2\\delta\\iff C_N\\) 对偶退化","非纯码参数 \\([[Nn,\\,2(N-1)k_1+2k_N-Nn,\\,2\\delta]]_q\\)","两族长度无界的非纯量子 \\((r,\\delta)\\)-LRC（Theorem 5.6 与 5.9）"],"url":"https://arxiv.org/abs/2612.07093","doi":"","read_depth":"全文","review":{"verdict":"小修","confidence":"中","correctness":"全文已读（含 Theorem 1.1–1.3、结构定理与两族构造）。结构定理（\\\\(d=\\\\delta\\\\) 的最优 \\\\((r,\\\\delta)\\\\)-LRC 分解为局部保护码的不交并）支撑了纯性判据，逻辑链闭合；Theorem 1.2 在 \\\\(d(\\\\mathcal{C}(A))=2\\\\delta\\\\) 时给出纯码并附一般情形的反例，Theorem 1.3 给出 \\\\(\\\\delta<d<2\\\\delta\\\\) 时非纯的充要条件与参数 \\\\([[Nn,2(N-1)k_1+2k_N-Nn,2\\\\delta]]_q\\\\)，两族长度无界的非纯码（Thm 5.6/5.9）构造显式。未复核的是 Singleton 型界下的最优性假设是否在所有参数区间非空。","weaknesses":"· 全程有限域代数构造，没有解码算法、局部修复的电路实现或测量复杂度，与可执行容错架构之间仍有距离。\n· 最优性局限在 Singleton 型界，未给有限长/有限域大小的实际参数表，构造出的族在具体 \\\\(q,\\\\delta\\\\) 下是否非空需逐例核对。\n· 非纯码的最小距离按稳定子权重下界给出，实际纠错能力需另行评估（非纯性正意味着有效距离可能低于 \\\\(d\\\\)）。\n· \\\\( (r,\\\\delta)\\\\)-LRC 的主要应用场景是分布式存储，与量子架构的局域性需求（近邻耦合、表面码）对接未讨论。\n· Theorem 1.3 的充要条件依赖 \\\\(C_1\\\\) 可写成局部保护码的不交并，这一结构假设的覆盖面未统计。\n· 未给与既有量子 LRC 构造（如基于 Reed–Solomon/代数几何）的参数对比表。","overclaim":"「distinctive purity phenomenon」的表述偏强：本质是结构定理的推论，宜写成「结构定理解释了为何嵌套 MP 码的纯性判据与一般最优 LRC 不同」——作者正文其实正是这样说的，摘要可再弱一点。","citations":"应对齐量子 LRC 与局部修复码的既有构造（Cadambe–Mazumdar 系、Golowich 等）、MP 码的经典理论（Hernández 等），以及量子 Singleton 界与纯/非纯码的一般理论。","questions":"· 结构假设（\\\\(C_1\\\\) 为局部保护码之不交并）覆盖面多大？\n· 构造出的族在给定 \\\\(q,\\\\delta\\\\) 下非空的条件？\n· 非纯码的有效（纠错）距离如何计算？\n· 能否给出解码算法与局部修复的电路实现？\n· 与既有量子 LRC 构造的参数对比？","basis":"全文（arXiv PDF 转文本，65,602 字节）已读，含三个主定理、结构定理与两族构造。"}},{"id":"arxiv-2612.07146","no":11,"topics":["测控与噪声","大规模仿真"],"source":"arXiv","venue":"arXiv","published":"2026-12-04","title":"Qubit-Qumode Quantum Phase Estimation for Cavity Quantum Electrodynamics","title_zh":"面向腔量子电动力学的量子比特–量子模量子相位估计","authors":["Loris Delafosse","Even Chiari","Romain Hamard","Saad Yalouz"],"abstract":"In this work, we develop a hybrid qubit--qumode quantum phase estimation algorithm tailored to cavity quantum electrodynamics, with particular emphasis on resolving polaritonic Rabi splittings. In our approach, a single ancillary qumode controls the evolution generated by the Pauli--Fierz Hamiltonian on a hybrid register encoding the molecular electronic structure and the cavity field. The polaritonic energies are then read out from the momentum quadrature of the ancillary qumode. From this protocol, we analyze three measurement strategies for extracting the Rabi splitting, highlighting the interplay between spectral resolution, statistical precision, and initial state preparation. We then introduce an explicit circuit architecture for the controlled Pauli--Fierz evolution using a first-order Trotter product formula. We decompose each Trotter term exactly into elementary gates available on hybrid qubit--qumode platforms either natively or through compilation, yielding a polynomial entangling-gate count. We further show that squeezing the ancillary qumode acts as a dilation of the effective simulation time, improving the spectral resolution at a fixed number of Trotter steps. Finally, we apply our hybrid qubit--qumode circuit and measurement strategies to resolve the polaritonic Rabi splitting in numerical emulations of H$_2$ coupled to an optical cavity. The results illustrate how the pseudo-time parameter and the degree of ancilla squeezing can be tuned to reach a target accuracy. We also demonstrate that starting from a simple light--matter product state, experimentally accessible squeezing levels suffice to resolve the polaritonic doublet at fixed circuit depth, and to recover the Rabi splitting within 0.05~mHa of the QED-FCI reference.","abstract_zh":"本文发展一种为腔量子电动力学量身定制的混合量子比特–量子模量子相位估计算法，特别着眼于分辨极化激元的 Rabi 劈裂。在该方法中，单个辅助量子模控制由 Pauli–Fierz 哈密顿量在同时编码分子电子结构与腔场的混合寄存器上生成的演化，极化激元能量则从辅助量子模的动量正交分量读出。基于该协议，作者分析了三种提取 Rabi 劈裂的测量策略，凸显谱分辨率、统计精度与初态制备之间的相互作用。随后给出用一阶 Trotter 乘积公式实现受控 Pauli–Fierz 演化的显式线路架构，把每个 Trotter 项精确分解为混合量子比特–量子模平台上原生或经编译可得的基本门，纠缠门计数为多项式。作者进一步表明，压缩辅助量子模相当于对有效模拟时间做伸缩，在固定 Trotter 步数下提高谱分辨率。最后把该混合线路与测量策略用于 \\(\\mathrm{H}_2\\) 与光学腔耦合的数值模拟，分辨极化激元 Rabi 劈裂，说明可调节赝时间参数与辅助模压缩度以达到目标精度；并演示从简单的光–物质乘积态出发，实验上可及的压缩水平即可在固定线路深度下分辨极化激元双重峰，并在 0.05 mHa 内还原 QED-FCI 参考值的 Rabi 劈裂。","importance":3,"importance_reason":"把 qubit–qumode 混合架构上的相位估计具体化为可编译的 Trotter 线路，并指出压缩辅助 qumode 等价于「拉长演化时间」以提高谱分辨率，这对腔 QED 平台的读取与谱学测控有参考价值；但应用场景是分子极化激元谱、属量子化学侧，故给 3 分。","summary":"给出 qubit–qumode 平台的相位估计算路：用一个辅助量子模控制 Pauli–Fierz 演化、从动量正交分量读出极化激元能量，把一阶 Trotter 的每一项精确分解为原生门（纠缠门多项式级），并指出压缩辅助模等价于时间伸缩、可在固定深度下提高谱分辨率；\\(\\mathrm{H}_2\\)/腔数值模拟中 Rabi 劈裂在 0.05 mHa 内复现 QED-FCI。","problem":"腔 QED 与量子化学交叉的谱学问题里，极化激元能级间距（Rabi 劈裂）很小，直接做相位估计需要很深的线路和很大的统计量；同时混合 qubit–qumode 平台的受控演化缺少显式、可编译的线路构造，使这类算法难以落到具体硬件。","method":"取 Pauli–Fierz 哈密顿量作为光–物质耦合模型，用单辅助 qumode 作控制寄存器、混合寄存器编码电子与腔模；受控演化用一阶 Trotter 近似，每个 Trotter 项按平台原生门（qumode 压缩/位移、条件位移、qubit–qumode 纠缠门）精确分解；读出辅助模动量正交分量；比较三种测量策略（直接估计、相位估计式放大、压缩增强）在谱分辨率/统计精度/初态制备之间的权衡，并在 \\(\\mathrm{H}_2\\)+腔的数值模拟中检验。","result":"三种测量策略被定量对比；纠缠门计数随 Trotter 步数与体系规模呈多项式增长；辅助模压缩 \\(r\\) 把有效模拟时间放大，从而在固定 Trotter 步数下提升谱分辨率；\\(\\mathrm{H}_2\\)+腔数值模拟在实验可及压缩水平、固定线路深度下分辨出极化激元双重峰，Rabi 劈裂与 QED-FCI 参考值相差在 0.05 mHa 内。","contribution":"给出「压缩=时间伸缩」这一实用换算，使谱分辨率不必靠加深线路换取；同时提供从 Pauli–Fierz 到原生门的完整编译路径与可对比的三种测量方案，让混合 qubit–qumode 硬件的谱学应用有了明确的精度–深度–压缩三维权衡。","limitation":"只做到数值模拟（\\(\\mathrm{H}_2\\) 单分子），没有硬件演示；一阶 Trotter 的步数需求与误差累积未给出系统误差外推；结论依赖理想的 qumode 控制（无损耗、无 qumode 退相干），而腔模寿命恰是该平台的主要误差源；分子侧是量子化学应用，与超导容错架构中的码/解码问题无直接联系；压缩增强的收益随 \\(r\\) 增长但未讨论压缩态制备本身的误差与标定成本。","key_numbers":["谱分辨率对应误差 0.05 mHa（\\(\\mathrm{H}_2\\)+腔，对比 QED-FCI）","单辅助 qumode 控制 Pauli–Fierz 演化，读出量取动量正交分量","一阶 Trotter：每项精确分解，纠缠门计数多项式","压缩辅助模 \\(r\\) 等价于有效模拟时间伸缩，固定 Trotter 步数提升分辨率","三种测量策略：谱分辨率 / 统计精度 / 初态制备 三方权衡"],"url":"https://arxiv.org/abs/2612.07146","doi":"","read_depth":"摘要","review":{"verdict":"小修","confidence":"中","correctness":"全文已读（摘要+数值部分）。协议链条清楚：单辅助 qumode 控制 Pauli–Fierz 演化、从动量正交分量读极化激元能量；一阶 Trotter 逐项精确分解到原生门（qumode 压缩/位移、条件位移、qubit–qumode 纠缠门），纠缠门计数多项式；压缩等价于有效时间伸缩。\\\\(\\\\mathrm{H}_2\\\\)+腔数值模拟在 0.05 mHa 内复现 QED-FCI 的 Rabi 劈裂。三种测量策略的权衡分析完整。","weaknesses":"· 只做 \\\\(\\\\mathrm{H}_2\\\\) 单分子数值模拟，无硬件演示；qumode 损耗与退相干（该平台主要误差源）被理想化。\n· 一阶 Trotter 的步数需求与误差累积未做系统外推，0.05 mHa 的精度是否在可接受步数内达成需看线路深度。\n· 「压缩=时间伸缩」的换算在含损耗时是否保持未讨论；压缩态制备本身的误差与标定成本也未计。\n· 分子侧属量子化学应用，与超导容错架构的码/解码问题无直接联系，本文对该读者的价值主要是方法学。\n· 三种测量策略只在数值上比较，未给所需 shots 的绝对量级与实验时间估计。\n· 未与既有极化激元谱的经典 QED-FCI/耦合簇结果做精度–成本对比。","overclaim":"摘要「tailored to cavity QED」与「experimentally accessible squeezing levels suffice」两句有数值支撑（0.05 mHa），但「sufficient」隐含了无损耗假设；宜明确该结论在含损耗时需重新评估。","citations":"应对齐 Pauli–Fierz 哈密顿量与极化激元谱的既有工作、qumode（GKP/压缩）通用计算的近期进展，以及量子相位估计在谱学中的应用（如 Aspuru-Guzik 系）。","questions":"· 含 qumode 损耗后 0.05 mHa 的精度还能达到吗？\n· 达到该精度需要多少 Trotter 步与门深度？\n· 压缩态制备误差如何进入误差预算？\n· 三种测量策略的 shots 绝对量级？\n· 与经典 QED-FCI 的成本对比？","basis":"全文（arXiv PDF 转文本）已读摘要与数值/线路部分，未逐行核对全部推导。"}},{"id":"arxiv-2612.07437","no":12,"topics":["编译与验证","算法"],"source":"arXiv","venue":"arXiv","published":"2026-12-04","title":"End-to-End Machine Learning Method of Optimizing Quantum Circuit using ZX-Calculus","title_zh":"用 ZX 演算优化量子电路的端到端机器学习方法","authors":["Xue Chen","Tao Zhang","Yadong Wu","Xiaodi Li","Linghui Chen"],"abstract":"Quantum circuit optimization is essential for practical implementation of quantum algorithms on physical platforms and ZX-calculus offers a flexible language for circuit simplification through rewriting the diagram sequentially. However, circuit extraction from an arbitrary diagram remains a major obstacle to applying ZX-calculus to circuit optimization. To address this bottleneck, we trained an agent called extractor to extract quantum circuits from ZX-diagrams. By integrating it into the training process of another agent (optimizer), we realize an end-to-end machine learning workflow in the sense that the whole rewriting process is controlled by models without heuristic strategies designed by human. Moreover, we introduce a tunable normalized objective that further enables policies with different priorities among T, two-qubit, and total-gate reduction. Numerical experiments show that the learned optimizer outperforms classical algorithms in PyZX library in mean two-qubit and total-gate reduction on Clifford circuits, while on Clifford+T circuits it maintains competitive T reduction while substantially improving two-qubit and total-gate reduction behavior.","abstract_zh":"量子电路优化对量子算法在物理平台上的实际实现至关重要，而 ZX 演算通过顺序重写图形提供了一种灵活的电路化简语言。然而从任意图形中提取电路仍是把 ZX 演算用于电路优化的主要障碍。为解决这一瓶颈，作者训练了一个称为 extractor 的代理从 ZX 图提取量子电路，并把它整合进另一个代理（optimizer）的训练过程，从而实现端到端的机器学习工作流：整个重写过程由模型控制，不含人工设计的启发式策略。作者还引入一个可调归一化目标，使策略能够在 T 门、双比特门与总门数的削减之间取不同优先级。数值实验表明，学到的优化器在 Clifford 电路上于平均双比特门与总门数削减方面优于 PyZX 库中的经典算法；在 Clifford+T 电路上则保持有竞争力的 T 削减，同时显著改善双比特门与总门数的削减表现。","importance":3,"importance_reason":"ZX 图到线路的提取一直是 ZX 方法落地的瓶颈，本文用两个可训练的代理把「重写」和「提取」端到端联合训练，并给出可在 T/双比特/总门数之间切换权重的目标，属于编译优化的方法探索；但结论只在中小规模基准上与 PyZX 比较，离容错编译的实际规模还有距离，故给 3 分。","summary":"训练 extractor 代理从 ZX 图提取电路、并把其整合进 optimizer 代理的训练回路，实现无人为启发式的端到端 ZX 重写优化；引入可调归一化目标以在 T 门/双比特门/总门数之间切换优先级，在 Clifford 电路上平均双比特与总门数削减优于 PyZX，在 Clifford+T 上 T 削减持平而双比特与总门数显著更优。","problem":"ZX 演算的化简是在图层面做的，但硬件执行需要回到线路；从任意 ZX 图提取线路是 NP 难且强依赖启发式的步骤，现有工具（如 PyZX）在提取环节损失了重写带来的收益，导致「图上更简、电路上不更简」。","method":"把电路优化建成马尔可夫决策过程：状态是 ZX 图，动作是重写规则（由 optimizer 输出），奖励由可调归一化目标给出（T 计数、双比特计数、总门数的加权组合）；extractor 用监督/强化方式学习从图到线路的提取策略，并在训练中与 optimizer 交替更新，使重写朝着「可提取且代价低」的方向演化；在 Clifford 与 Clifford+T 基准上与 PyZX 的经典流程比较平均削减率。","result":"在 Clifford 电路上，学到的优化器在平均双比特门削减与总门数削减上均优于 PyZX 经典算法；在 Clifford+T 电路上 T 削减与 PyZX 相当（有竞争力），而双比特门与总门数削减显著改善；可调目标使用户能按平台瓶颈（T 工厂 vs 双比特门错误）选择不同的削减偏好。","contribution":"把「图化简」与「线路提取」从两段式启发式流程改成联合可训练流程，消除了提取环节的收益流失；可调归一化目标使优化目标与硬件成本模型对接，是 ZX 方法走向实用优化器的一步。","limitation":"只在中小规模基准上与 PyZX 比较，未给出电路规模上限与最坏情况开销；训练成本（样本量、代理规模、算力）未系统报告，难以判断是否能覆盖容错编译所需的数千比特电路；可调目标是在固定权重下的单目标优化，没有给出帕累托前沿；结论基于学习策略，缺少最优性保证或可验证的等价性证明（只有 ZX 重写本身保持语义）；未讨论与已有的 T 计数/体积优化器（如 MCR、GTO）的联合。","key_numbers":["端到端两个代理：extractor（图\\(\\to\\)线路）+ optimizer（重写策略）","Clifford 电路：平均双比特门与总门数削减优于 PyZX","Clifford+T：T 削减与 PyZX 相当，双比特门与总门数削减显著改善","可调归一化目标覆盖 T 门 / 双比特门 / 总门数三类优先级","对照基线为 PyZX 库中的经典算法"],"url":"https://arxiv.org/abs/2612.07437","doi":"","read_depth":"摘要","review":{"verdict":"大修","confidence":"中","correctness":"只读到摘要级（未下载全文），可核对的自洽性有限：两个代理（extractor/optimizer）交替训练的端到端叙述与「消除人工启发式」的目标一致；可调归一化目标覆盖 T/双比特/总门数三类优先级，评价维度完整。但「在 Clifford 上优于 PyZX、在 Clifford+T 上 T 削减有竞争力而双比特与总门数显著改善」这组结论缺少数值表，无法判断显著性；也没有说明与 PyZX 是否共享同一提取器与同一基准集。","weaknesses":"· 摘要未给任何量化改进幅度（百分比、基准集规模、电路条数），无法判断「outperforms」的统计意义。\n· 从任意 ZX 图提取线路是 NP 难问题，学习型 extractor 的正确性（提取出的线路与原图语义等价）没有可验证机制，只有经验正确率——这在编译场景是关键风险。\n· 训练成本（样本量、代理规模、算力）完全缺失，难以判断方法能否扩展到容错编译所需的数千比特电路。\n· 可调目标只是固定权重下的单目标优化，未给帕累托前沿；不同优先级策略之间的取舍无定量描述。\n· 未与更新一代的 T 计数/体积优化器（MCR、GTO 系列、SAT/SMT 类）比较，基线偏旧。\n· 缺少 worst-case 分析：强化学习策略在小基准上平均更优，但可能存在灾难性差的实例。","overclaim":"「outperforms classical algorithms in PyZX library」这一表述在无数据支撑时偏强；「end-to-end … without heuristic strategies」也需限定——奖励函数与动作空间的设计本身仍是人为选择。","citations":"应对齐 PyZX 的原始工作、ZX 全化简（full reduction）与电路提取的既有算法（CZH、Clifford 提取），以及近年 ML/RL 用于电路优化的文献；T 计数优化需引 MCR/GTO。","questions":"· 平均改进幅度的具体数值与基准集规模？\n· 提取线路的语义等价如何验证？\n· 训练成本与可扩展规模上限？\n· 与 MCR/GTO 的对比结果？\n· 最差实例的退化程度？","basis":"仅摘要级评审（未获全文，PDF 未下载），故置信度标为中。"}},{"id":"arxiv-2612.07449","no":13,"topics":["芯片与耦合器","测控与噪声"],"source":"arXiv","venue":"arXiv","published":"2026-12-04","title":"All-electrical quantum control of a silicon MOS qubit array via intrinsic spin-orbit coupling","title_zh":"借内禀自旋轨道耦合对硅 MOS 量子比特阵列做全电控","authors":["Noah D. Johnson","Vatsal K. Bandaru","Seong Woo Oh","Shize Che","Mridul Pushp","Jonathan M. Hess","Giovanni A. Oakes","David J. Ibberson","Keith Muir","April Carniol","Sofie Beyne","Yosuke Shimura","Danny Wan","Julien Jussot","Stefan Kubicek","Kristiaan De Greve","M. Fernando Gonzalez-Zalba","Ross C. C. Leon","John J. L. Morton","Anthony J. Sigillito"],"abstract":"Silicon spin qubits based on industrial metal-oxide-semiconductor (MOS) processes are promising for scalable quantum computing, but controlling their spins usually requires extra structures, such as microwave antennas or micromagnets, which complicate scaling. Here we show that the gates that already define the quantum dots can control the spins on their own, using only the weak intrinsic spin-orbit coupling at the silicon-oxide interface. We electrically drive all four qubits in an array fabricated on a 300-mm wafer line, reaching single-qubit gate fidelities of up to 99.53%, comparable to antenna-driven gates on the same device. The number of electrons in each dot provides a post-fabrication tuning knob: at one site, filling the dot from one to five electrons increases the electrically driven Rabi frequency from 0.14 to 1.03 MHz and the gate fidelity from 96.09% to 99.50%. Because no additional structures or control lines are required, the approach extends directly to the dense, multiqubit devices already being fabricated in foundries.","abstract_zh":"基于工业金属–氧化物–半导体（MOS）工艺的硅自旋量子比特有望用于可扩展量子计算，但控制其自旋通常需要额外结构（如微波天线或微磁体），使规模化变复杂。本文表明，定义量子点的栅极本身就能控制自旋，只需利用硅–氧化层界面处弱的自旋轨道耦合。作者对一条 300 mm 晶圆产线上制备的阵列中的四个量子比特全部做电驱动，单比特门保真度最高达 99.53%，与同一器件上天线驱动的门相当。每个点中的电子数提供了一个制备后可调的旋钮：在其中一个位置，把点从 1 个电子填充到 5 个电子，电驱动 Rabi 频率从 0.14 MHz 升到 1.03 MHz，门保真度从 96.09% 升到 99.50%。由于不需要额外结构或控制线，这一方法可直接推广到代工厂已在制造的密集多比特器件。","importance":3,"importance_reason":"证明只用定义量子点的栅极、借硅–氧化层界面的弱自旋轨道耦合就能全电控驱动，且 300 mm 产线上四比特全开、单比特门到 99.53%，把「去磁铁/去微波天线」这条路走通了；对规模化互连很有价值，但属器件级进展，故给 3 分。","summary":"证明硅 MOS 量子点阵列可仅靠定义量子点的栅极、借硅–氧化层界面内禀自旋轨道耦合做全电控：300 mm 产线上四比特全部电驱动，单比特门保真度最高 99.53%，与同器件天线驱动相当；电子数作后调旋钮，1→5 电子使 Rabi 频率 0.14→1.03 MHz、保真度 96.09%→99.50%。","problem":"硅自旋量子比特要规模化就得上密集阵列，但常规电控自旋依赖微波天线或微磁体产生梯度场，这些额外结构占用面积、引入串扰与热负载，与代工厂的高密度工艺不兼容；而硅的自旋轨道耦合很弱，能否单独用来驱动自旋一直是开放问题。","method":"在 300 mm 产线制备的硅 MOS 四比特阵列上，用等时/绝热栅压脉冲经自旋轨道耦合（电偶极自旋共振，EDSR）驱动单自旋，测量 Rabi 频率与随机基准测试的单比特门保真度；把同一器件的天线驱动作为对照；再逐点改变电子填充数（1→5）测量 Rabi 频率与保真度的变化，检验其作为制备后调节旋钮的可用性。","result":"四个量子比特全部实现纯电驱动；单比特门保真度最高 99.53%，与同器件天线驱动相当；电子数从 1 增到 5 使 Rabi 频率 0.14\\(\\to\\)1.03 MHz、保真度 96.09%\\(\\to\\)99.50%；无需额外结构或控制线。","contribution":"给出一条与代工工艺直接兼容的规模化路线：控制线就是已有的栅极，密度与产线一致；同时给出「电子数」这一无需改版图的后调自由度，可用于补偿工艺涨落。","limitation":"只验证单比特门，未给出双比特门、读取与串扰结果；99.53% 仍低于表面码所需的单比特误差预算（更严格的阈值要求），且均匀性只在一个点做了电子数扫描，未给出四个点的分布统计；EDSR 驱动强度受限于弱自旋轨道耦合，门速（Rabi 频率）比天线驱动低，对需要快速操作的方案是缺点；未讨论电场驱动下的加热与长期稳定性；保真度是随机基准测试值，未含泄漏与串扰引起的关联误差。","key_numbers":["300 mm 晶圆产线四比特阵列全部电驱动","单比特门保真度最高 99.53%，与同器件天线驱动相当","电子数 1\\(\\to\\)5：Rabi 频率 0.14\\(\\to\\)1.03 MHz","同一位置门保真度 96.09%\\(\\to\\)99.50%","仅依赖硅–氧化层界面内禀自旋轨道耦合，无微波天线/微磁体"],"url":"https://arxiv.org/abs/2612.07449","doi":"","read_depth":"摘要","review":{"verdict":"小修","confidence":"中","correctness":"只读到摘要级（未下载全文）。关键数据自洽：四比特全部电驱动、单比特门最高 99.53%，与同器件天线驱动「相当」；电子数 1→5 使 Rabi 频率 0.14→1.03 MHz、保真度 96.09%→99.50%，两个量同向变化符合「波函数在界面处权重增大、自旋轨道耦合矩阵元增强」的物理预期。可疑点：只报单比特门，未报双比特/读取/串扰；「comparable to antenna-driven」的对照数值未给。","weaknesses":"· 摘要只给单比特门，双比特门、读取保真度与串扰均未涉及，无法判断对可扩展架构的整体影响。\n· 「comparable to antenna-driven gates on the same device」未给天线驱动的具体保真度数值与误差条，比较的统计强度不明。\n· EDSR 驱动强度受弱自旋轨道耦合限制，Rabi 频率（0.14–1.03 MHz）明显低于天线驱动，门速代价未在摘要中权衡说明。\n· 99.53% 仍高于表面码的单比特误差预算，距容错仍有系统性差距，摘要的「scalable」更多指工艺兼容性而非容错指标。\n· 四点的均匀性只在一个位置做了电子数扫描，其余三点的分布未给。\n· 电场驱动下的加热与长期稳定性未提。","overclaim":"「requires no additional structures … extends directly to dense, multiqubit devices」在工艺层面成立，但电气驱动的门速与串扰代价被弱化，摘要宜补一句权衡。","citations":"应对齐硅 MOS 自旋量子比特的 EDSR 既有工作、微磁体/天线驱动方案（如 Vandersypen、Sigillito 系），以及 300 mm 产线器件的最新结果。","questions":"· 双比特门与读取保真度是多少？\n· 天线驱动的对照数值与误差条？\n· 门速（Rabi 频率）与保真度的权衡曲线？\n· 四点之间的均匀性分布？\n· 加热与长期稳定性？","basis":"仅摘要级评审（未获全文），故置信度标为中。"}},{"id":"arxiv-2612.07481","no":14,"topics":["芯片与耦合器","容错实验"],"source":"arXiv","venue":"arXiv","published":"2026-12-04","title":"Gate-based Majorana braiding: Quantum simulation and top-transmon proposal","title_zh":"基于门的 Majorana 编织：量子模拟与 top-transmon 方案","authors":["Stefan Schmitz","Kevin Lively","Maike Drieb-Schön","Tim Bode","Benedikt Fauseweh","Dmitry Bagrets"],"abstract":"The search for elusive Majorana zero modes in solid-state devices has occupied the scientific community for more than a decade. Their unambiguous detection is expected to rely on a braiding protocol that can verify their non-Abelian statistics. We use Trotterization to emulate a variant of a T-junction coupling-based protocol in quantum digital simulations on the ibm_fez quantum processor. Remarkably, only a few Trotter steps suffice to reproduce a Majorana braid in the absence of decoherence and noise. In experiments on ibm_fez, this ideal limit cannot be reached because virtual Majorana states lack topological protection. However, we show that error-mitigation techniques can restore the experimental fidelity to values close to the theoretical prediction. Our gate-based braiding protocol provides a new non-adiabatic alternative to existing adiabatic or measurement-based frameworks. We further discuss how our findings can be realized on topological Majorana-transmon architectures that use flux-controlled couplings between Majorana zero modes. To this end, we adapt the architecture's layout to recent advances in candidate topological nanowires and in operational transmons in strong magnetic fields. Our estimates indicate that observing Majorana braiding statistics with this protocol is feasible under realistic conditions.","abstract_zh":"在固态器件中寻找 elusive 的 Majorana 零模已困扰学界十余年，其无歧义的探测预期要依赖能验证非阿贝尔统计的编织协议。作者用 Trotter 化在 ibm_fez 量子处理器上做量子数字模拟，以模拟基于 T 型结耦合的编织协议的一个变体。值得注意的是，在无退相干与无噪声的情形下仅需少量 Trotter 步就能复现一次 Majorana 编织。在 ibm_fez 的实验里，这一理想极限无法达到，因为虚拟 Majorana 态缺少拓扑保护；但作者表明误差缓解技术可以把实验保真度恢复到接近理论预言的水平。他们的基于门的编织协议为现有绝热式或基于测量的框架提供了新的非绝热替代方案。作者还讨论了如何在利用磁通控制 Majorana 零模间耦合的拓扑 Majorana-transmon 架构上实现这些结果，为此按候选拓扑纳米线与强磁场下可运行 transmon 的近期进展调整了架构版图；其估计表明在现实条件下用该协议观测 Majorana 编织统计是可行的。","importance":3,"importance_reason":"用少量 Trotter 步就在超导处理器上模拟出 Majorana 编织、并用误差缓解把保真度拉回理论值，同时给出 top-transmon 的器件参数估计，是一条可检验非阿贝尔统计的非绝热路线；但实验部分是数字模拟而非真实拓扑器件，故给 3 分。","summary":"用 Trotter 化在 ibm_fez 上数字模拟 T 型结耦合的 Majorana 编织：无噪声时少量 Trotter 步即可复现一次编织；真实硬件上虚拟 Majorana 缺失拓扑保护导致保真度下降，但误差缓解可把保真度拉回接近理论值；并给出可落地该协议、在强磁场下工作的 top-transmon 版图与参数估计。","problem":"Majorana 零模的非阿贝尔统计必须靠编织验证，但现有方案要么依赖绝热演化（慢、对能隙与噪声敏感），要么依赖测量（对读出质量要求高）；同时固态 Majorana 器件本身尚未出现可重复的无歧义信号，使验证协议缺少可先行演练的载体。","method":"把 T 型结耦合编织协议映射成量子线路，用一阶 Trotter 乘积公式离散化，在 ibm_fez 的透子比特上执行；用数值模拟给出无噪声极限所需 Trotter 步数，再在硬件上比较原始结果与若干误差缓解（读出校正、零噪声外推类）后的保真度，量化「虚拟 Majorana 无拓扑保护」带来的误差；最后按候选纳米线参数与强磁场 transmon 的运行条件设计 top-transmon 版图并估计观测可行性。","result":"无退相干时仅需少量 Trotter 步即可复现一次 Majorana 编织；硬件上原始保真度受虚拟 Majorana 无拓扑保护限制，误差缓解后恢复到接近理论值；估计表明在现实条件下用该协议观测编织统计可行。","contribution":"提出非绝热的「基于门」编织路线，把 Majorana 统计的验证从需要绝热/测量的框架里解放出来，并给出可直接与现有 transmon 工艺结合的器件版图，使验证实验有明确的技术路线。","limitation":"实验主体是在超导处理器上的数字模拟，虚拟 Majorana 态本身没有拓扑保护，因此验证的是协议与线路的正确性，而非真实 Majorana 物理；误差缓解的保真度提升是经典后处理，其对「关联误差」的有效性未系统评估；Trotter 步数少意味着离散化误差在真实器件参数下可能不可忽略，文中未给严格的误差上界；top-transmon 的部分只是参数估算与版图讨论，没有器件数据；未讨论编织读取时对费米子奇偶性测量的要求。","key_numbers":["ibm_fez 上 Trotter 化数字模拟，无需退相干时可少量 Trotter 步复现一次编织","硬件上虚拟 Majorana 无拓扑保护，误差缓解把保真度拉回接近理论值","T 型结耦合编织协议的一个变体（非绝热、基于门）","top-transmon：磁通控制 Majorana 零模耦合 + 强磁场 transmon","按候选拓扑纳米线与强磁场 transmon 进展调整版图"],"url":"https://arxiv.org/abs/2612.07481","doi":"","read_depth":"摘要","review":{"verdict":"小修","confidence":"中","correctness":"只读到摘要级（未下载全文）。叙述自洽：Trotter 化模拟 T 型结耦合编织变体，无噪声时少量 Trotter 步即可复现一次编织；硬件上虚拟 Majorana 无拓扑保护导致保真度下降，误差缓解后接近理论值；top-transmon 版图按候选纳米线与强磁场 transmon 的进展调整，估计可行。可疑点：实验验证的是协议而非真实 Majorana 物理，且「少量 Trotter 步」与离散化误差的量化缺失。","weaknesses":"· 实验主体是超导处理器上的数字模拟，虚拟 Majorana 态无拓扑保护，验证的是线路与协议正确性，不能作为 Majorana 存在的证据——摘要的措辞容易被误读。\n· 误差缓解带来的保真度「恢复到接近理论预言」只针对特定误差模型，对关联误差的有效性未评估，也未给缓解前后的数值表。\n· 「a few Trotter steps suffice」在无噪声下成立，但真实器件参数下的离散化误差上界未给，少步数可能是精度不足而非优势。\n· top-transmon 部分只是版图调整与参数估算，没有器件数据或误差预算。\n· 未讨论编织读取所需的费米子奇偶性测量及其误差。\n· 未与既有绝热/基于测量的编织方案做定量对比（时间、保真度、资源）。","overclaim":"「observing Majorana braiding statistics with this protocol is feasible under realistic conditions」偏强：估计基于候选纳米线参数，而这类器件目前尚无公认的无歧义 Majorana 信号，宜写成「若器件参数达标则可行」。","citations":"应对齐 Majorana 零模编织的既有方案（测量型、绝热型）、拓扑量子模拟的近期硬件工作，以及强磁场 transmon 与 Majorana-transmon 混合架构的文献。","questions":"· 真实器件参数下 Trotter 离散化误差多大？\n· 误差缓解对关联误差是否仍有效？\n· 费米子奇偶性测量如何实现、误差多少？\n· 与绝热/测量型编织的定量对比？\n· top-transmon 的误差预算估计？","basis":"仅摘要级评审（未获全文），故置信度标为中。"}},{"id":"arxiv-2612.06471","no":15,"topics":["编译与验证"],"source":"arXiv","venue":"arXiv","published":"2026-12-04","title":"Efficient estimation and verification of quantum properties by stopping early","title_zh":"通过提前停止高效估计与验证量子性质","authors":["Oliver Hart","Cristina Cîrstoiu"],"abstract":"Accurately estimating properties of complex quantum systems with minimal resources is essential for quantum computing. In applications that require a prescribed accuracy and failure probability, preallocating a fixed number of shots based on universal concentration bounds can lead to excess sampling. Using recent statistical techniques for confidence sequences, which generalize confidence intervals to be valid uniformly over time, we introduce adaptive stopping rules to estimate ground-state energies, state and channel fidelities, and observables under dynamical time evolution. These stopping rules sequentially process shots as they are generated by a quantum computer, decide when to terminate the experiment and return estimates with rigorous statistical accuracy guarantees. We compare early stopping rules based on empirical-Bernstein plugin methods, betting, and union-bound strategies, and introduce accuracy-dependent plugins that achieve the largest measurement reductions. Compared to preallocation via universal bounds, early stopping consistently leads to an order-of-magnitude reduction in the number of measurements required to obtain chemical accuracy statistically for molecular ground-state energies, 2-5$\\times$ reductions to estimate dynamical observables, and enables relative-accuracy fidelity estimation with samples scaling inversely with infidelity for stabilizer states or channels. We also show that early stopping can offset quasiprobabilistic gate synthesis overhead given by universal sampling bounds.","abstract_zh":"以最少资源准确估计复杂量子系统的性质对量子计算至关重要。在需要给定精度与失败概率的应用中，按普适集中不等式预分配固定测量次数会造成过度采样。作者利用近期发展的置信序列（把置信区间推广为对时间一致有效）统计技术，引入自适应停止规则来估计基态能量、态与信道的保真度，以及动力学时间演化下的观测量。这些停止规则按量子计算机产生的样本顺序处理，决定何时终止实验并返回具有严格统计精度保证的估计。作者比较了基于经验 Bernstein 插件法、betting 与联合界策略的提前停止规则，并引入依精度而变的插件法，取得最大的测量削减。与按普适界预分配相比，提前停止在统计上达到化学精度所需的分子基态能量测量次数持续降一个量级，估计动力学观测量降 2–5 倍，并使稳定子态或信道的相对精度保真度估计所需样本数随非保真度反比标度。作者还表明提前停止可以抵消由普适采样界给出的准概率门合成开销。","importance":3,"importance_reason":"把置信序列用于「边测边停」，在保证统计精度下把分子基态能量所需的测量数降一个量级、动力学观测量降 2–5 倍，是实验资源调度层面的实用方法，对容错前的验证与基准测试有直接价值；但属统计方法学，与码/架构主线的耦合较弱，故给 3 分。","summary":"用置信序列构造自适应停止规则，按样本顺序决定何时停止并返回带严格统计保证的估计；相比按普适界预分配，达到化学精度的分子基态能量测量数降一个量级、动力学观测量降 2–5 倍、稳定子态/信道的相对精度保真度估计样本数随非保真度反比标度。","problem":"实验设计通常按最坏情况集中不等式一次性预分配测量次数，实际误差远小于界时造成大量浪费；而量子比特的相干时间与实验成本都按样本计费，过采样直接转化为时间与误差累积。","method":"把估计问题写成「给定精度 \\(\\epsilon\\) 与失败概率 \\(\\delta\\) 的序贯决策」：用置信序列（经验 Bernstein 插件、betting、联合界三类构造）维护对目标量的时间一致置信区间，每来一个新样本就判断区间半宽是否低于目标精度，达成就停止；对基态能量、态/信道保真度、动力学观测量分别给出对应的估计量与停止规则，并引入依精度而变的插件法以在低误差区收紧区间；与固定样本预分配方案在样本数上做对比。","result":"分子基态能量达化学精度所需测量数降一个量级；动力学观测量降 2–5 倍；稳定子态/信道的相对精度保真度估计样本数随非保真度 \\(\\epsilon\\) 反比（\\(\\propto 1/\\epsilon\\)）标度；依精度而变的插件法给出的削减最大；提前停止还能抵消准概率门合成的采样开销。","contribution":"把「资源分配」从最坏界预分配改为数据驱动的序贯停止，且保留严格的统计保证（置信序列对时间一致有效），因此可直接嵌入现有实验流程而不牺牲可信度；对验证类任务（保真度、基态能量）收益最大。","limitation":"只处理估计阶段，未考虑置信序列在强关联误差/非独立采样下的收紧（多数构造假设独立同分布样本）；需要的先验参数（方差界、\\(\\delta\\)）选得保守时收益缩水；对比基线是普适界预分配，未与经验贝叶斯或分组测量优化等更强的基线比较；结论的「一个量级」来自分子基态能量这一场景，未给出跨任务的一般标度；统计精度保证是针对估计量，不覆盖硬件漂移导致的非平稳性。","key_numbers":["分子基态能量达化学精度：测量数降一个量级","动力学观测量估计：测量数降 2–5 倍","稳定子态/信道保真度：样本数随非保真度 \\(\\propto 1/\\epsilon\\) 反比标度","三类置信序列：经验 Bernstein 插件、betting、联合界","依精度而变的插件法给出最大削减"],"url":"https://arxiv.org/abs/2612.06471","doi":"","read_depth":"摘要","review":{"verdict":"小修","confidence":"中","correctness":"只读到摘要级（未下载全文）。主张清晰且可核对：用置信序列（经验 Bernstein 插件、betting、联合界三类）构造对时间一致有效的区间，按样本顺序判断是否达到目标精度并停止；收益为分子基态能量达化学精度降一个量级、动力学观测量降 2–5 倍、稳定子态/信道相对精度保真度样本数随非保真度反比。量级关系与「置信序列比固定样本界更紧」的既有理论一致。","weaknesses":"· 「一个量级的削减」只对分子基态能量这一场景给出，未给跨任务的一般标度，读者无法外推。\n· 置信序列的多数构造假设独立同分布样本；硬件漂移导致非平稳时，时间一致有效性的前提被破坏，摘要未讨论。\n· 先验参数（方差界、失败概率 \\\\(\\\\delta\\\\)）选得保守时收益会缩水，缺少对参数敏感性的分析。\n· 对比基线只有「按普适界预分配」，未与更强的基线（分组测量优化、经验贝叶斯、自适应层析）比较。\n· 统计保证针对估计量，不覆盖门合成/态制备阶段的系统误差。\n· 「抵消准概率门合成的采样开销」这一条只在摘要层面给出，未见量化。","overclaim":"「rigorous statistical accuracy guarantees」是恰当的（置信序列确实提供），但「order-of-magnitude reduction」宜注明是相对普适界预分配这一特定基线，而非相对所有现有方案。","citations":"应对齐置信序列/随时有效推断的统计文献（Howard 等、Waudby-Smith–Ramdas 的 betting 系）、以及量子度量学中自适应采样与分组测量的工作。","questions":"· 跨任务的一般标度是什么？\n· 非平稳（漂移）下保证如何修正？\n· 先验参数选保守时收益损失多少？\n· 与分组测量优化的对比？\n· 准概率合成的抵消是定量还是定性？","basis":"仅摘要级评审（未获全文），故置信度标为中。"}}]}</script>
+<script>
+(function () {
+  "use strict";
+  const DATA = JSON.parse(document.getElementById("report-data").textContent);
+  const META = DATA.meta || {};
+  const ARTICLES = Array.isArray(DATA.articles) ? DATA.articles : [];
+  const STORE_KEY = "ftqc-digest-v2";
+  const STATUS_LABEL = { inbox: "待读", reading: "在读", done: "已提炼" };
+  const IMP_LABEL = { 5: "必读", 4: "高", 3: "中", 2: "参考", 1: "低" };
+  const IMP_STYLE = {
+    5: ["#c62828", "#fdeaea"],
+    4: ["#1f4fd1", "#e9efff"],
+    3: ["#087a5b", "#e3f6ee"],
+    2: ["#9a5b00", "#fff3d6"],
+    1: ["#6b7280", "#f0f1f1"]
+  };
+  const PALETTE = [
+    ["#1f4fd1", "#e9efff"],
+    ["#c2410c", "#fff0e6"],
+    ["#087a5b", "#e3f6ee"],
+    ["#6d45c7", "#f0eaff"],
+    ["#9a5b00", "#fff3d6"],
+    ["#b3266e", "#fde8f2"],
+    ["#0e7490", "#e2f5f8"]
+  ];
+  const SOURCE_STYLE = {
+    "arXiv": ["#c2410c", "#fff0e6"],
+    "PRX": ["#1f4fd1", "#e9efff"],
+    "PRX Quantum": ["#6d45c7", "#f0eaff"]
+  };
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (v) => String(v == null ? "" : v)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch (e) { store = {}; }
+  const wf = (id) => store[id] || (store[id] = { status: "inbox", note: "" });
+  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { toast("浏览器阻止本地存储，修改仅在当前页有效"); } };
+  let toastTimer;
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1800); }
+  const dateOnly = (v) => String(v || "").slice(0, 10);
+
+  // topic palette, stable by first appearance
+  const allTopics = [];
+  ARTICLES.forEach(a => (a.topics || []).forEach(t => { if (!allTopics.includes(t)) allTopics.push(t); }));
+  const topicColor = {};
+  allTopics.forEach((t, i) => { topicColor[t] = PALETTE[i % PALETTE.length]; });
+  const sourceCounts = {};
+  ARTICLES.forEach(a => { sourceCounts[a.source] = (sourceCounts[a.source] || 0) + 1; });
+  const mustRead = ARTICLES.filter(a => a.importance >= 5).length;
+
+  $("#pageTitle").textContent = META.title || "文献速递";
+  $("#pageSubtitle").textContent = META.subtitle || "容错量子计算与超导量子计算机仿真";
+  $("#issueDate").textContent = META.issue_date || "—";
+  const reviewed = ARTICLES.filter(a => a.review).length;
+  $("#issueCounts").innerHTML = `${ARTICLES.length} 篇 · 必读 <b>${mustRead}</b> 篇${reviewed ? ` · AI 审稿 ${reviewed}` : ""}`;
+  $("#asOf").textContent = META.collection_window || ("数据截至 " + (META.as_of || "—"));
+  $("#generatedAt").textContent = META.generated_at || "—";
+  $("#scopeLink").href = META.scope_href || "../SCOPE.md";
+
+  const GROUP_STYLE = {
+    "arXiv": "#c2410c",
+    "PR 系列": "#1f4fd1",
+    "Nature 系列": "#087a5b",
+    "Quantum": "#6d45c7",
+    "Science Advances": "#b3266e",
+    "SciPost Physics": "#0e7490",
+    "AVS Quantum Science": "#7a4bb5",
+    "Quantum Science and Technology": "#9a5b00",
+    "Cryptology ePrint Archive": "#8a5200"
+  };
+  const journalRows = Array.isArray(META.journals) ? META.journals : [];
+  const totals = META.coverage_totals || {
+    raw: journalRows.reduce((n, r) => n + Number(r.raw || 0), 0),
+    deduped: journalRows.reduce((n, r) => n + Number(r.raw || 0), 0),
+    screened: journalRows.reduce((n, r) => n + Number(r.screened || 0), 0),
+    included: journalRows.reduce((n, r) => n + Number(r.included || 0), 0)
+  };
+  $("#coverage").innerHTML = `<details class="coverage">
+    <summary><span>检索覆盖</span><span class="nums">抓取 ${totals.raw} · 去重 ${totals.deduped} · 关键词初筛 ${totals.screened} · 收录 ${totals.included}</span></summary>
+    <div class="coverage-body">
+      <table class="coverage-table">
+        <thead><tr><th>来源 / 期刊</th><th>状态</th><th class="num">抓取</th><th class="num">关键词初筛</th><th class="num">收录</th></tr></thead>
+        <tbody>
+          ${journalRows.map(r => {
+            const color = GROUP_STYLE[r.label] || GROUP_STYLE[r.group] || "#303030";
+            const st = r.status || "ok";
+            const stLabel = st === "ok" ? "正常" : st === "partial" ? "部分" : "失败";
+            const stCell = `<td><span class="st st-${st}">${stLabel}</span></td>`;
+            if (r.kind === "group") {
+              return `<tr class="group"><td>${esc(r.label)}</td>${stCell}<td class="num">${r.raw}</td><td class="num">${r.screened}</td><td class="num">${r.included}</td></tr>`;
+            }
+            return `<tr class="${r.kind === "journal" ? "sub" : "single"}"><td><span class="coverage-source"><span class="source-dot" style="--sc:${color}"></span>${esc(r.label)}</span></td>${stCell}<td class="num">${r.raw}</td><td class="num">${r.screened}</td><td class="num"><b>${r.included}</b></td></tr>`;
+          }).join("")}
+          <tr class="total"><td>合计（去重后）</td><td>—</td><td class="num">${totals.deduped}</td><td class="num">${totals.screened}</td><td class="num">${totals.included}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>`;
+
+  // keyword bar
+  const state = { topic: "all" };
+  function countTopic(t) { return ARTICLES.filter(a => (a.topics || []).includes(t)).length; }
+  function renderKeywordBar() {
+    const items = [`<button class="kbtn kbtn-all" data-topic="all" aria-pressed="${state.topic === "all"}">全部<span class="c">${ARTICLES.length}</span></button>`];
+    allTopics.forEach(t => {
+      const [c, bg] = topicColor[t];
+      items.push(`<button class="kbtn" data-topic="${esc(t)}" aria-pressed="${state.topic === t}" style="--tc:${c};--tbg:${bg}">${esc(t)}<span class="c">${countTopic(t)}</span></button>`);
+    });
+    $("#keywordBar").innerHTML = items.join("");
+  }
+  renderKeywordBar();
+
+  function impColor(v) { return IMP_STYLE[v] || IMP_STYLE[1]; }
+  function sourcePill(source) {
+    const [c, bg] = SOURCE_STYLE[source] || ["#4b514c", "#f0f1f1"];
+    return `<span class="source-pill" style="--sc:${c};--sbg:${bg}">${esc(source)}</span>`;
+  }
+  function topicChips(a) {
+    return (a.topics || []).map(t => {
+      const [c, bg] = topicColor[t] || ["#4b514c", "#f0f1f1"];
+      return `<span class="topic" style="--tc:${c};--tbg:${bg}">${esc(t)}</span>`;
+    }).join("");
+  }
+
+
+  function reviewPoints(text) {
+    let t = String(text || "").trim();
+    if (!t) return ["（未提供）"];
+    let parts = t.split(/(?=（\d+）)|(?=\(\d+\)\s)/).map(s => s.trim()).filter(Boolean);
+    if (parts.length === 1) {
+      parts = t.split(/\n+/).map(s => s.trim()).filter(Boolean);
+    }
+    if (parts.length === 1 && /[；;]/.test(t) && t.length > 120) {
+      parts = t.split(/[；;]/).map(s => s.trim()).filter(Boolean);
+    }
+    if (parts.length === 1) {
+      const sentences = t.match(/[^。！？]+[。！？]?/g) || [t];
+      if (sentences.length > 1) parts = sentences.map(s => s.trim()).filter(Boolean);
+    }
+    const expanded = [];
+    for (const part of parts) {
+      if (part.length > 420 && /[；;]/.test(part)) {
+        expanded.push(...part.split(/[；;]/).map(s => s.trim()).filter(Boolean));
+      } else {
+        expanded.push(part);
+      }
+    }
+    return expanded.map(s => s.replace(/^[（(]?\d+[）)]?\s*/, "").trim()).filter(Boolean);
+  }
+  function reviewList(text) {
+    return `<ul>${reviewPoints(text).map(p => `<li>${esc(p)}</li>`).join("")}</ul>`;
+  }
+  function reviewHTML(a) {
+    const r = a.review;
+    if (!r) return "";
+    return `<details class="review">
+      <summary>AI 审稿</summary>
+      <div class="review-body">
+        <div class="review-block"><h3>核心主张是否成立</h3>${reviewList(r.correctness)}</div>
+        <div class="review-block"><h3>主要缺陷</h3>${reviewList(r.weaknesses)}</div>
+        <div class="review-block"><h3>是否夸大</h3>${reviewList(r.overclaim)}</div>
+        <div class="review-block"><h3>需要核对的引用 / 实验</h3>${reviewList(r.citations)}</div>
+        <div class="review-block"><h3>要作者回答的问题</h3>${reviewList(r.questions)}</div>
+        <p class="review-meta">${esc(r.basis)} · AI 生成的批判性审稿，不是同行评审；结论以原文为准。</p>
+      </div>
+    </details>`;
+  }
+
+  function entryHTML(a) {
+    const w = wf(a.id);
+    const [ic, ib] = impColor(a.importance);
+    const opts = Object.entries(STATUS_LABEL).map(([k, v]) => `<option value="${k}"${w.status === k ? " selected" : ""}>${v}</option>`).join("");
+    return `<article class="entry" id="p-${String(a.no).padStart(2, "0")}" data-id="${esc(a.id)}" style="--imp:${ic};--imp-bg:${ib}">
+      <aside class="rail">
+        <div class="no">${String(a.no).padStart(2, "0")}</div>
+        <span class="imp-badge" title="${esc(a.importance_reason || "")}" aria-label="重要性 ${a.importance} / 5，${IMP_LABEL[a.importance]}"><span>${a.importance}</span><span class="den">/5</span></span>
+        <span class="imp-label">${esc(IMP_LABEL[a.importance] || "")}</span>
+      </aside>
+      <div class="entry-body">
+        <div class="entry-meta">
+          ${sourcePill(a.source)}<span class="sep">·</span><time datetime="${esc(dateOnly(a.published))}">${esc(dateOnly(a.published))}</time><span class="sep">·</span><span>${esc(a.venue || "")}</span>
+        </div>
+        <h2><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a></h2>
+        <p class="title-zh">${esc(a.title_zh)}</p>
+        <p class="authors">${esc((a.authors || []).join(" · "))}</p>
+        <div class="topics">${topicChips(a)}</div>
+        <p class="imp-reason"><b>重要性 ${a.importance}/5 · ${esc(IMP_LABEL[a.importance] || "")}</b> · ${esc(a.importance_reason || "")}</p>
+        <p class="summary"><b>结论</b>${esc(a.summary)}</p>
+        <div class="analysis">
+          <div><h3>问题</h3><p>${esc(a.problem)}</p></div>
+          <div><h3>方法</h3><p>${esc(a.method)}</p></div>
+          <div><h3>结果</h3><p>${esc(a.result)}</p></div>
+          <div><h3>关键贡献</h3><p>${esc(a.contribution)}</p></div>
+          <div class="wide"><h3>局限 / 待核验</h3><p>${esc(a.limitation)}</p></div>
+        </div>
+        <div class="keynums"><span class="label">关键数字</span>${(a.key_numbers || []).map(k => `<span class="kn">${esc(k)}</span>`).join("")}</div>
+        <div class="entry-foot">
+          <div class="entry-actions">
+            <select class="status-select" data-status="${esc(a.id)}" aria-label="阅读状态">${opts}</select>
+            <button class="textbtn" type="button" data-note-toggle="${esc(a.id)}">${w.note ? "编辑笔记" : "笔记"}</button>
+            <a class="link" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+            ${a.pdf_url ? `<a class="link" href="${esc(a.pdf_url)}" target="_blank" rel="noopener noreferrer">PDF</a>` : ""}
+            ${a.doi ? `<a class="link" href="https://doi.org/${esc(a.doi)}" target="_blank" rel="noopener noreferrer">DOI</a>` : ""}
+          </div>
+        </div>
+        <details class="abstract"><summary>摘要原文</summary>
+          <div class="abstract-block"><div class="abstract-lang">English</div><p>${esc(a.abstract || "摘要待补。")}</p></div>
+          ${a.abstract_zh ? `<div class="abstract-block"><div class="abstract-lang">中文翻译</div><p>${esc(a.abstract_zh)}</p></div>` : ""}
+        </details>
+        ${reviewHTML(a)}
+        <div class="note-wrap" data-note-wrap="${esc(a.id)}"${w.note ? "" : " hidden"}>
+          <textarea class="note-area" data-note="${esc(a.id)}" placeholder="记录：值得记下的方法、需要核对的数字、与你当前工作的连接…">${esc(w.note)}</textarea>
+          <div class="note-meta"><span data-save-status="${esc(a.id)}">${w.note ? "已从本机恢复" : "自动保存在本机"}</span><button class="textbtn" type="button" data-export-one="${esc(a.id)}">导出此条</button></div>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function renderTOC() {
+    const list = ARTICLES.slice().sort((a, b) => a.no - b.no);
+    $("#tocList").innerHTML = list.map(a => `<li><a href="#p-${String(a.no).padStart(2, "0")}" data-toc-link><span class="toc-no">${String(a.no).padStart(2, "0")}</span><span>${esc(a.title_zh || a.title)}</span></a></li>`).join("");
+  }
+  function closeTOC() {
+    $("#tocPanel").hidden = true;
+    $("#tocToggle").setAttribute("aria-expanded", "false");
+  }
+
+  function typesetMath() {
+    if (!window.MathJax || !MathJax.typesetPromise) return;
+    const run = () => MathJax.typesetPromise([$("#entries")]).catch(err => console.warn("MathJax:", err));
+    if (MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(run);
+    else run();
+  }
+
+  function render() {
+    const list = ARTICLES.filter(a => state.topic === "all" || (a.topics || []).includes(state.topic)).sort((a, b) => a.no - b.no);
+    $("#entries").innerHTML = list.map(entryHTML).join("");
+    $("#emptyState").innerHTML = ARTICLES.length
+      ? `<b>这个关键词下暂无条目</b>点“全部”回到完整列表。`
+      : `<b>本轮无新增论文</b>数据时间范围内没有新增条目。`;
+    $("#emptyState").classList.toggle("show", list.length === 0);
+    $("#listSummary").innerHTML = `显示 <b>${list.length}</b> / ${ARTICLES.length} 篇`;
+    $$(".kbtn").forEach(b => b.setAttribute("aria-pressed", String(state.topic === b.dataset.topic)));
+    typesetMath();
+  }
+
+  $("#keywordBar").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-topic]");
+    if (!btn) return;
+    state.topic = btn.dataset.topic;
+    render();
+  });
+
+  $("#entries").addEventListener("click", (e) => {
+    const toggle = e.target.closest("[data-note-toggle]");
+    if (toggle) {
+      const wrap = document.querySelector(`[data-note-wrap="${CSS.escape(toggle.dataset.noteToggle)}"]`);
+      if (wrap) { wrap.hidden = !wrap.hidden; if (!wrap.hidden) wrap.querySelector("textarea")?.focus(); }
+      return;
+    }
+    const one = e.target.closest("[data-export-one]");
+    if (one) {
+      const a = ARTICLES.find(x => x.id === one.dataset.exportOne);
+      download(`note-${a.no}-${a.id}.json`, { article: { id: a.id, title: a.title, url: a.url }, workflow: wf(a.id) });
+      toast("已导出此条");
+    }
+  });
+
+  $("#entries").addEventListener("change", (e) => {
+    const sel = e.target.closest("[data-status]");
+    if (!sel) return;
+    const w = wf(sel.dataset.status); w.status = sel.value; save();
+    toast("状态已保存：" + STATUS_LABEL[w.status]);
+  });
+  let noteTimer;
+  $("#entries").addEventListener("input", (e) => {
+    const ta = e.target.closest("[data-note]");
+    if (!ta) return;
+    const w = wf(ta.dataset.note); w.note = ta.value;
+    const label = document.querySelector(`[data-save-status="${CSS.escape(ta.dataset.note)}"]`);
+    if (label) label.textContent = "正在保存…";
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => {
+      save();
+      if (label) label.textContent = "已保存 · " + new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+    }, 300);
+  });
+
+  function download(filename, payload) {
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  }
+  $("#exportBtn").addEventListener("click", () => {
+    download(`reading-notes-${META.issue_date || "digest"}.json`, {
+      exported_at: new Date().toISOString(), issue: META.issue_date,
+      articles: ARTICLES.map(a => ({ id: a.id, no: a.no, title: a.title, topics: a.topics, url: a.url, ...wf(a.id) }))
+    });
+    toast("已导出全部笔记与公式修改");
+  });
+  $("#printBtn").addEventListener("click", () => window.print());
+
+  document.addEventListener("toggle", (e) => {
+    if (e.target.matches && e.target.matches("details.abstract, details.review")) typesetMath();
+  }, true);
+
+  const TOC_POS_KEY = "qc-toc-pos-v1";
+  const tocDesktop = window.matchMedia("(hover: hover) and (pointer: fine)");
+  let tocDrag = null;
+  let tocMoved = false;
+  let suppressTocClick = false;
+  function isDesktopToc() { return tocDesktop.matches; }
+  function setTocPosition(left, top) {
+    if (isDesktopToc()) return;
+    const box = $("#toc");
+    const maxLeft = Math.max(0, window.innerWidth - box.offsetWidth);
+    const maxTop = Math.max(56, window.innerHeight - box.offsetHeight - 8);
+    const x = Math.max(0, Math.min(maxLeft, Math.round(left)));
+    const y = Math.max(56, Math.min(maxTop, Math.round(top)));
+    box.style.left = x + "px";
+    box.style.top = y + "px";
+    box.style.bottom = "auto";
+    box.classList.toggle("right", x > window.innerWidth / 2);
+    return { left: x, top: y };
+  }
+  function saveTocPosition() {
+    if (!isDesktopToc()) {
+      const box = $("#toc");
+      const r = box.getBoundingClientRect();
+      try { localStorage.setItem(TOC_POS_KEY, JSON.stringify({ left: r.left, top: r.top })); } catch (e) {}
+    }
+  }
+  function snapToc() {
+    const box = $("#toc");
+    const r = box.getBoundingClientRect();
+    const left = (r.left + r.width / 2 < window.innerWidth / 2)
+      ? 0
+      : Math.max(0, window.innerWidth - r.width);
+    const pos = setTocPosition(left, r.top);
+    if (pos) { try { localStorage.setItem(TOC_POS_KEY, JSON.stringify(pos)); } catch (e) {} }
+  }
+  function restoreTocPosition() {
+    if (isDesktopToc()) return;
+    try {
+      const raw = localStorage.getItem(TOC_POS_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (typeof p.left === "number" && typeof p.top === "number") setTocPosition(p.left, p.top);
+      }
+    } catch (e) {}
+  }
+  function collapseDesktopToc() {
+    const box = $("#toc");
+    box.classList.add("collapsed");
+    document.body.classList.remove("toc-open");
+    $("#tocPanel").hidden = true;
+    $("#tocToggle").setAttribute("aria-expanded", "false");
+  }
+  function openDesktopToc() {
+    const box = $("#toc");
+    box.classList.remove("collapsed");
+    document.body.classList.add("toc-open");
+    $("#tocPanel").hidden = false;
+    $("#tocToggle").setAttribute("aria-expanded", "true");
+  }
+  function applyTocMode() {
+    const box = $("#toc");
+    if (isDesktopToc()) {
+      box.style.left = "";
+      box.style.top = "";
+      box.style.bottom = "";
+      $("#tocClose").textContent = "收起";
+      openDesktopToc();
+    } else {
+      document.body.classList.remove("toc-open");
+      box.classList.remove("collapsed");
+      $("#tocClose").textContent = "×";
+      closeTOC();
+      restoreTocPosition();
+    }
+  }
+  tocDesktop.addEventListener("change", applyTocMode);
+  $("#tocToggle").addEventListener("pointerdown", (e) => {
+    if (isDesktopToc()) return;
+    const box = $("#toc");
+    const r = box.getBoundingClientRect();
+    tocDrag = { x: e.clientX, y: e.clientY, left: r.left, top: r.top };
+    tocMoved = false;
+    try { $("#tocToggle").setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  });
+  $("#tocToggle").addEventListener("pointermove", (e) => {
+    if (!tocDrag) return;
+    const dx = e.clientX - tocDrag.x;
+    const dy = e.clientY - tocDrag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 5) tocMoved = true;
+    setTocPosition(tocDrag.left + dx, tocDrag.top + dy);
+  });
+  $("#tocToggle").addEventListener("pointerup", () => {
+    if (!tocDrag) return;
+    if (tocMoved) {
+      suppressTocClick = true;
+      snapToc();
+      setTimeout(() => { suppressTocClick = false; }, 150);
+    }
+    tocDrag = null;
+  });
+  $("#tocToggle").addEventListener("click", () => {
+    if (suppressTocClick) return;
+    if (isDesktopToc()) {
+      if ($("#toc").classList.contains("collapsed")) openDesktopToc();
+      else collapseDesktopToc();
+      return;
+    }
+    if ($("#tocPanel").hidden) {
+      $("#tocPanel").hidden = false;
+      $("#tocToggle").setAttribute("aria-expanded", "true");
+    } else {
+      closeTOC();
+    }
+  });
+  $("#tocClose").addEventListener("click", () => {
+    if (isDesktopToc()) collapseDesktopToc(); else closeTOC();
+  });
+  $("#tocPanel").addEventListener("click", (e) => {
+    if (e.target.closest("[data-toc-link]") && !isDesktopToc()) closeTOC();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (isDesktopToc()) collapseDesktopToc(); else closeTOC();
+    }
+  });
+  window.addEventListener("resize", () => {
+    if (isDesktopToc()) return;
+    const box = $("#toc");
+    const r = box.getBoundingClientRect();
+    setTocPosition(r.left, r.top);
+  });
+  applyTocMode();
+
+  renderTOC();
+  render();
+})();
+</script>
+</body>
+</html>
