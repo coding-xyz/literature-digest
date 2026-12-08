@@ -12,13 +12,13 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deploy_retry.outputs.page_url || steps.deploy.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -41,6 +41,29 @@ jobs:
         with:
           path: _site
 
+      # Transient GitHub API failures ("No artifacts named github-pages were
+      # found" / "Fetching artifact metadata failed") are known flakes in
+      # deploy-pages; retry once before failing the run.
       - name: Deploy to GitHub Pages
-        id: deployment
+        id: deploy
+        continue-on-error: true
         uses: actions/deploy-pages@v5
+
+      - name: Wait before retry
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 20
+
+      - name: Retry deploy to GitHub Pages
+        id: deploy_retry
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+
+      - name: Report deploy status
+        if: always()
+        run: |
+          echo "first attempt: ${{ steps.deploy.outcome }}"
+          echo "retry:         ${{ steps.deploy_retry.outcome }}"
+          if [ "${{ steps.deploy.outcome }}" = "failure" ] && [ "${{ steps.deploy_retry.outcome }}" = "failure" ]; then
+            echo "::error::Both Pages deploy attempts failed"
+            exit 1
+          fi
