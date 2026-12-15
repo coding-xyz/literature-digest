@@ -8,6 +8,7 @@
 |---|---|---|
 | 检索与收集 | `scripts/collect.py` | `raw/*.json`、`candidates.json`、`manifest.json` |
 | 动态篇数预算 | `scripts/selection_budget.py` | `selection_budget.json` |
+| 全文抓取 | `scripts/collect.py --fulltext --ids` | `pdfs/`、`txt/`、`fulltext.json` |
 | 组装报告 JSON | `scripts/assemble_report.py` | 从 `meta.json` + `articles/*.json` 生成 `report.json` |
 | 阅读、筛选、提炼 | AI | `data/<date>/report.json` |
 | 全文审稿 | AI | `data/<date>/reviews/<article-id>.json` |
@@ -20,7 +21,7 @@
 
 不按文件名、arXiv ID 或其他来源前缀筛选。arXiv、ePrint、PRX、PRX Quantum、Nature、Quantum、Science Advances、QST、SciPost、STOC、FOCS、QIP、SODA、ICML、NeurIPS、WADS 等所有来源同等对待，只看文章内容与主题是否匹配。
 
-非 arXiv 论文用 DOI / 出版社 / accepted manuscript / 作者版获取全文；确实拿不到全文时才写摘要级，并在 `review.basis` 说明。
+选定文章后统一用 `collect.py --fulltext` 抓全文：arXiv 直接下 PDF；非 arXiv 先按 DOI 查 OpenAlex 的 OA/arXiv 镜像位置，再用标题精确匹配 arXiv 预印本，取不到时用 `pdf_url`。确实拿不到全文时才写摘要级，并在 `review.basis` 说明。
 
 ## 摘要契约
 
@@ -49,7 +50,10 @@ python scripts\collect.py --date $date
 # 2. 动态篇数建议
 python scripts\selection_budget.py --date $date
 
-# 3. AI：读 candidates / 下载全文 / 写 meta.json、articles/*.json、reviews/*.json
+# 2.5 AI 选定篇目后，抓全文（PDF → pdftotext → txt），--ids 传候选 id，逗号分隔
+python scripts\collect.py --date $date --fulltext --ids "arxiv-2612.19483,pr-10.1103/cx2t-3hq7"
+
+# 3. AI：读 txt / 写 meta.json、articles/*.json、reviews/*.json
 python scripts\assemble_report.py --date $date
 
 # 4. 合并 + 校验 + 生成
@@ -110,7 +114,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run_pipeline.ps1 -Da
 ## 权限边界
 
 - 不修改 ACL、注册表、系统目录；
-- 不调用 `danger-full-access`；
+- 只在工作区内读写；定时任务会话保留完全访问权限仅用于避开沙箱完整性标签缺陷，不作为扩大写范围的许可；
 - 不启动浏览器 / Edge / 无头渲染；
 - 不全局安装 Python/npm 包；
 - 不写工作区之外路径；
@@ -123,7 +127,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run_pipeline.ps1 -Da
 - 当天没有新批次：`new_candidates=0`，报告写 0；不回填旧文。
 - 数据窗口：上次报告抓取时间 → 本次抓取时间；首次运行才使用 `lookback_days`。
 - arXiv 查询按 UTC 提交时间，额外回看 3 天，靠 `state.seen_ids` 去重，避免晚索引批次丢失。
-- 全文无法获取：`review` 写清只读到摘要，或停止收录；不能编造。
+- 全文无法获取：`review` 写清只读到摘要，或停止收录；不能编造。`fulltext.json` 记录每篇的抓取状态（`ok` / `unavailable` / `empty_text` 等），写内容前先看它。
+- 写入被截断：大段中文正文不要塞进一个工具调用（`write`/`edit` 单次中文 ≤800 字、JSON ≤3000 字符），禁止用 here-string 写正文；遇 `MALFORMED_RESPONSE` 拆小重试，中断后只补缺失文件。
 - 报告生成失败：不发布旧版 HTML。
 - push 失败：任务失败；检查 `GH_TOKEN`、远程分支和冲突。
 - 写入中断：脚本使用临时文件 + `os.replace`，不会用半截 JSON/HTML 覆盖旧文件；`assemble_report.py` 还会检查文章编号连续。

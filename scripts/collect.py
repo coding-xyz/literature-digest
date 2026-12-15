@@ -20,6 +20,8 @@ import hashlib
 import html
 import json
 import re
+import shutil
+import subprocess
 import sys
 import time
 import urllib.parse
@@ -775,11 +777,216 @@ def update_state(state: dict, records: list[dict], now: str) -> dict:
     return state
 
 
+# ---------------------------------------------------------------------------
+# full-text retrieval (PDF -> txt) for papers already in candidates.json
+# ---------------------------------------------------------------------------
+
+PDFTOTEXT_CANDIDATES = (
+    r"C:\texlive\2026\bin\windows\pdftotext.exe",
+    "pdftotext",
+)
+
+
+def find_pdftotext() -> str | None:
+    for cand in PDFTOTEXT_CANDIDATES:
+        if Path(cand).is_file():
+            return cand
+        found = shutil.which(cand)
+        if found:
+            return found
+    return None
+
+
+def _safe_slug(cid: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", cid)
+
+
+def _fetch_pdf(url: str) -> bytes:
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/pdf,*/*"}
+    last_error: Exception | None = None
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as response:
+                data = response.read()
+            if data[:4] == b"%PDF" and len(data) > 20000:
+                return data
+            last_error = RuntimeError(f"unexpected payload ({len(data)} bytes)")
+        except Exception as exc:
+            last_error = exc
+        time.sleep(3 + attempt * 3)
+    raise RuntimeError(f"{type(last_error).__name__}: {last_error}")
+
+
+def _arxiv_id_from_url(url: str) -> str:
+    match = re.search(r"arxiv\.org/(?:abs|pdf)/([0-9]{4}\.[0-9]{4,5}|[a-z-]+/[0-9]{7})", url or "", flags=re.I)
+    return match.group(1) if match else ""
+
+
+def resolve_fulltext(record: dict) -> tuple[str, str]:
+    """Return ("arxiv", <arxiv-id>) or ("pdf", <url>), or ("", "") when unknown."""
+    cid = str(record.get("id", ""))
+    if cid.startswith("arxiv-"):
+        return "arxiv", cid[len("arxiv-"):]
+    pdf_url = str(record.get("pdf_url") or "")
+    if pdf_url:
+        return "pdf", pdf_url
+    doi = doi_key(str(record.get("doi") or ""))
+    if doi:
+        # OpenAlex locates open-access locations (PDF or arXiv mirror) by DOI.
+        try:
+            work = get_json(f"https://api.openalex.org/works/https://doi.org/{doi}")
+            locs: list[dict] = []
+            if isinstance(work.get("best_oa_location"), dict):
+                locs.append(work["best_oa_location"])
+            locs.extend(loc for loc in (work.get("locations") or []) if isinstance(loc, dict))
+            for loc in locs:
+                pdf = str(loc.get("pdf_url") or "")
+                aid = _arxiv_id_from_url(pdf) or _arxiv_id_from_url(str(loc.get("landing_page_url") or ""))
+                if aid:
+                    return "arxiv", aid
+                if pdf:
+                    return "pdf", pdf
+        except Exception:
+            pass
+    # Last resort: exact title match against the arXiv API (PRL/PRX papers almost
+    # always have an arXiv preprint even when the publisher PDF is paywalled).
+    raw_title = re.sub(r'["\'()]', " ", str(record.get("title") or "")).strip()
+    title_key = compact_title(raw_title)
+    if len(title_key) >= 12:
+        try:
+            params = urllib.parse.urlencode({"search_query": f'ti:"{raw_title}"', "max_results": 5})
+            root = ET.fromstring(http_get("https://export.arxiv.org/api/query?" + params, retries=1))
+            ns = {"a": "http://www.w3.org/2005/Atom"}
+            for entry in root.findall("a:entry", ns):
+                etitle = compact_title(clean_text(entry.findtext("a:title", default="", namespaces=ns)))
+                if etitle != title_key:
+                    continue
+                link = entry.findtext("a:id", default="", namespaces=ns).strip()
+                aid = re.sub(r"v\d+$", "", link.rsplit("/", 1)[-1])
+                if aid:
+                    return "arxiv", aid
+        except Exception:
+            pass
+    return "", ""
+
+
+def fetch_fulltext_record(record: dict, run_dir: Path, pdftotext: str | None) -> dict:
+    cid = str(record.get("id", ""))
+    slug = _safe_slug(cid)
+    pdf_path = run_dir / "pdfs" / f"{slug}.pdf"
+    txt_path = run_dir / "txt" / f"{slug}.txt"
+    result = {
+        "id": cid, "title": str(record.get("title") or ""),
+        "pdf": "", "txt": "", "chars": 0, "status": "pending", "note": "",
+    }
+    if txt_path.is_file() and txt_path.stat().st_size > 2000:
+        result.update(
+            pdf=str(pdf_path.relative_to(run_dir)) if pdf_path.is_file() else "",
+            txt=str(txt_path.relative_to(run_dir)),
+            chars=txt_path.stat().st_size, status="ok(cached)",
+        )
+        return result
+    kind, target = resolve_fulltext(record)
+    if not target:
+        result.update(status="unavailable", note="no arXiv/OpenAlex full-text link")
+        return result
+    try:
+        data = _fetch_pdf(f"https://arxiv.org/pdf/{target}" if kind == "arxiv" else target)
+    except Exception as exc:
+        result.update(status="unavailable", note=f"{type(exc).__name__}: {exc}")
+        return result
+    pdf_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = pdf_path.with_suffix(".pdf.tmp")
+    tmp.write_bytes(data)
+    tmp.replace(pdf_path)
+    result.update(pdf=str(pdf_path.relative_to(run_dir)), status="pdf", note=f"{kind}:{target}")
+    if not pdftotext:
+        result.update(status="pdf_no_pdftotext", note="pdftotext not found")
+        return result
+    txt_path.parent.mkdir(parents=True, exist_ok=True)
+    proc = subprocess.run([pdftotext, "-enc", "UTF-8", str(pdf_path), str(txt_path)], capture_output=True)
+    if proc.returncode == 0 and txt_path.is_file():
+        size = txt_path.stat().st_size
+        result.update(txt=str(txt_path.relative_to(run_dir)), chars=size,
+                      status="ok" if size > 2000 else "empty_text")
+    else:
+        result.update(status="pdftotext_failed",
+                      note=proc.stderr.decode("utf-8", "replace")[:200])
+    return result
+
+
+def run_fulltext(target: dt.date, ids_arg: str | None) -> int:
+    run_dir = DATA_DIR / target.isoformat()
+    cand_path = run_dir / "candidates.json"
+    if not cand_path.is_file():
+        print(f"ERROR: {cand_path} not found; run collect.py --date {target} first", file=sys.stderr)
+        return 1
+    candidates = json.loads(cand_path.read_text(encoding="utf-8"))
+    if isinstance(candidates, dict):
+        candidates = candidates.get("candidates", [])
+    by_id: dict[str, dict] = {}
+    for rec in candidates:
+        cid = str(rec.get("id", ""))
+        by_id[cid] = rec
+        if cid.startswith("arxiv-"):
+            by_id[cid[len("arxiv-"):]] = rec
+            by_id["arxiv-" + cid[len("arxiv-"):].replace(".", "-")] = rec
+            by_id["arxiv-" + cid[len("arxiv-"):].replace("-", ".")] = rec
+
+    if ids_arg:
+        wanted: list[dict] = []
+        seen: set[str] = set()
+        for raw_key in ids_arg.split(","):
+            key = raw_key.strip()
+            if not key:
+                continue
+            rec = by_id.get(key)
+            if rec is None:
+                print(f"! id not in candidates: {key}", file=sys.stderr, flush=True)
+                continue
+            if str(rec["id"]) in seen:
+                continue
+            seen.add(str(rec["id"]))
+            wanted.append(rec)
+    else:
+        wanted = list(candidates)
+
+    pdftotext = find_pdftotext()
+    print(f"fulltext: {len(wanted)} papers -> {run_dir}", flush=True)
+    results: list[dict] = []
+    for rec in wanted:
+        cid = str(rec.get("id", ""))
+        res = fetch_fulltext_record(rec, run_dir, pdftotext)
+        print(f"  [{res['status']}] {cid} chars={res['chars']} {res['note']}", flush=True)
+        results.append(res)
+        if res["status"] in ("pdf", "ok", "empty_text"):
+            time.sleep(3)  # be polite to arXiv / publisher hosts
+
+    write_json(run_dir / "fulltext.json", {
+        "date": target.isoformat(),
+        "generated_at": dt.datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(timespec="seconds"),
+        "pdftotext": pdftotext or "",
+        "records": results,
+    })
+    ok = sum(1 for r in results if r["status"] in ("ok", "ok(cached)"))
+    print(f"fulltext done: {ok}/{len(results)} with text -> {run_dir / 'fulltext.json'}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", help="issue date in Asia/Shanghai (YYYY-MM-DD); default: today")
     parser.add_argument("--days", type=int, help="override window with N-day lookback; default: previous manifest time")
+    parser.add_argument("--fulltext", action="store_true",
+                        help="download PDF + extract txt for candidates already collected for --date, then exit")
+    parser.add_argument("--ids", help="comma-separated candidate ids for --fulltext (default: all new candidates)")
     args = parser.parse_args()
+
+    if args.fulltext:
+        tz_local = ZoneInfo("Asia/Shanghai")
+        target_local = dt.date.fromisoformat(args.date) if args.date else dt.datetime.now(tz_local).date()
+        return run_fulltext(target_local, args.ids)
 
     config = load_config()
     tz = ZoneInfo(config["time"]["timezone"])
