@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon-light.svg?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/favicon-180.png">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="report-date" content="2026-12-29">
+<title>文献速递 · 容错量子计算与超导量子计算机仿真</title>
+<style>
+  :root {
+    --page: #fbfaf6;
+    --sheet: #ffffff;
+    --ink: #181818;
+    --muted: #303030;
+    --faint: #3f3f3f;
+    --rule: #d9d5ca;
+    --rule-strong: #b5b0a4;
+    --blue: #1f4fd1;
+    --blue-bg: #e9efff;
+    --orange: #c2410c;
+    --orange-bg: #fff0e6;
+    --green: #087a5b;
+    --green-bg: #e3f6ee;
+    --purple: #6d45c7;
+    --purple-bg: #f0eaff;
+    --amber: #8a5200;
+    --amber-bg: #fff3d6;
+    --pink: #b3266e;
+    --pink-bg: #fde8f2;
+    --teal: #0e7490;
+    --teal-bg: #e2f5f8;
+    --red: #c62828;
+    --red-bg: #fdeaea;
+    --sans: "Noto Sans SC", "Source Han Sans SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+    --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+    --mono: "Cascadia Code", "Consolas", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font-family: var(--sans); font-size: 16px; line-height: 1.8;
+    font-weight: 400; -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  ::selection { background: #d9e4ff; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+
+  /* header */
+  .masthead { background: var(--sheet); border-bottom: 1px solid var(--rule); }
+  .masthead .wrap { padding: 18px 0 20px; }
+  .topline { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .topline .date { font-family: var(--mono); font-size: 13px; color: var(--muted); letter-spacing: .01em; }
+  .tools { display: flex; gap: 8px; }
+  .tool { border: 1px solid var(--rule); background: #fff; color: var(--blue); border-radius: 4px; padding: 5px 10px; font-size: 13px; }
+  .tool:hover { border-color: var(--blue); background: var(--blue-bg); }
+  .title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 26px; margin-top: 13px; }
+  h1 { margin: 0; font-family: var(--serif); font-size: clamp(36px, 4.6vw, 44px); line-height: 1.12; font-weight: 700; letter-spacing: .08em; color: #111; }
+  .subtitle { margin: 8px 0 0; font-size: clamp(19px, 2.4vw, 23px); line-height: 1.45; color: var(--ink); font-weight: 650; }
+  .subtitle::after { content: ""; display: block; width: 58px; height: 4px; margin-top: 11px; background: linear-gradient(90deg, var(--orange), var(--amber)); }
+  .issue { text-align: right; flex: none; }
+  .issue-date { font-family: var(--mono); font-size: 14px; color: var(--ink); }
+  .issue-counts { margin-top: 4px; font-size: 13px; color: var(--muted); }
+  .issue-counts b { color: var(--red); font-weight: 700; }
+
+  /* source coverage */
+  .coverage { margin-top: 18px; border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; }
+  .coverage > summary { cursor: pointer; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 8px 11px; background: var(--blue-bg); color: var(--blue); font-size: 13px; font-weight: 700; list-style: none; }
+  .coverage > summary::-webkit-details-marker { display: none; }
+  .coverage > summary:hover { background: #dfe8ff; }
+  .coverage[open] > summary { border-bottom: 1px solid #cfd9f7; }
+  .coverage .nums { color: var(--ink); font-weight: 500; }
+  .coverage-body { max-height: 430px; overflow: auto; }
+  .coverage-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .coverage-table th { text-align: left; padding: 6px 11px; background: #faf9f4; color: var(--label, #333); font-size: 11.5px; font-weight: 650; letter-spacing: .08em; border-bottom: 1px solid var(--rule); }
+  .coverage-table td { padding: 7px 11px; border-bottom: 1px solid #ece8de; color: var(--ink); }
+  .coverage-table tr:last-child td { border-bottom: 0; }
+  .coverage-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .coverage-table .total td { background: #faf9f4; font-weight: 650; border-top: 1px solid var(--rule); }
+  .st { display: inline-block; border-radius: 3px; padding: 1px 6px; font-size: 11px; font-weight: 650; white-space: nowrap; }
+  .st-ok { background: #e3f6ee; color: #087a5b; }
+  .st-partial { background: #fff3d6; color: #8a5200; }
+  .st-error { background: #fdeaea; color: #b3261e; }
+  .coverage-source { display: inline-flex; align-items: center; gap: 7px; }
+  .coverage-table .group td { background: #eef2ff; color: #1f3d8f; font-weight: 700; border-top: 1px solid #d7e0ff; }
+  .coverage-table .sub td:first-child { padding-left: 26px; }
+  .coverage-table .single td:first-child { padding-left: 11px; }
+  .source-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sc, var(--blue)); flex: none; }
+
+  /* keyword bar */
+  .keywordbar { position: sticky; top: 0; z-index: 20; background: rgba(251,250,246,.98); border-bottom: 1px solid var(--rule); backdrop-filter: blur(10px); }
+  .keywordbar .wrap { display: flex; align-items: center; gap: 7px; overflow-x: auto; padding: 10px 0; }
+  .kbtn { flex: none; border: 1px solid var(--tc, var(--rule)); background: var(--tbg, #fff); color: var(--tc, var(--muted)); border-radius: 999px; padding: 4px 11px; font-size: 13px; white-space: nowrap; transition: .14s ease; }
+  .kbtn:hover { filter: brightness(.96); }
+  .kbtn[aria-pressed="true"] { background: var(--tc, var(--ink)); color: #fff; border-color: var(--tc, var(--ink)); }
+  .kbtn .c { opacity: .7; margin-left: 4px; font-variant-numeric: tabular-nums; font-size: 12px; }
+  .kbtn-all { --tc: #252525; --tbg: #fff; }
+
+  /* entries */
+  .workspace { padding: 18px 0 40px; }
+  .list-head { display: flex; justify-content: space-between; gap: 18px; padding: 2px 0 12px; color: var(--muted); font-size: 12.5px; }
+  .list-head b { color: var(--ink); }
+  .entries { border-top: 2px solid var(--ink); }
+  .entry { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 22px; padding: 28px 0 26px; border-bottom: 1px solid var(--rule); scroll-margin-top: 72px; }
+  .rail { text-align: left; }
+  .no { font-family: var(--serif); font-size: 27px; line-height: 1; color: var(--imp, var(--blue)); font-weight: 700; letter-spacing: -.03em; }
+  .imp-badge { display: inline-flex; align-items: baseline; gap: 2px; margin-top: 9px; padding: 2px 7px; border-radius: 3px; background: var(--imp-bg, var(--blue-bg)); color: var(--imp, var(--blue)); font-family: var(--mono); font-size: 12px; font-weight: 700; }
+  .imp-badge .den { opacity: .7; font-weight: 500; }
+  .imp-label { display: block; margin-top: 5px; color: var(--imp, var(--muted)); font-size: 11.5px; font-weight: 650; letter-spacing: .05em; }
+  .entry-body { min-width: 0; }
+  .entry-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; color: var(--muted); font-size: 12.5px; }
+  .source-pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 3px; background: var(--sbg, var(--blue-bg)); color: var(--sc, var(--blue)); font-weight: 650; font-size: 11.5px; }
+  .entry-meta .sep { color: var(--rule-strong); }
+  .entry-meta time { font-family: var(--mono); font-size: 12.5px; }
+  .entry h2 { margin: 8px 0 0; font-family: var(--sans); font-size: clamp(23px, 2.5vw, 26px); line-height: 1.35; font-weight: 700; letter-spacing: -.015em; }
+  .entry h2 a { color: var(--ink); text-decoration: none; }
+  .entry h2 a:hover { color: var(--blue); text-decoration: underline; text-decoration-color: var(--blue); }
+  .title-zh { margin: 6px 0 0; color: var(--muted); font-size: 16px; line-height: 1.65; }
+  .authors { margin: 8px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+  .topics { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .imp-reason { margin: 8px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+  .imp-reason b { color: var(--imp, var(--blue)); font-weight: 650; }
+  .topic { display: inline-block; padding: 2px 7px; border-radius: 999px; background: var(--tbg); color: var(--tc); font-size: 11.5px; line-height: 1.55; }
+  .summary { margin: 14px 0 0; padding: 11px 13px; background: var(--imp-bg, var(--blue-bg)); border-left: 4px solid var(--imp, var(--blue)); font-size: 15px; line-height: 1.75; color: var(--ink); }
+  .summary b { color: var(--imp, var(--blue)); font-size: 11.5px; letter-spacing: .08em; margin-right: 7px; }
+  .analysis { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; margin-top: 14px; border-top: 1px solid var(--rule); }
+  .analysis > div { padding: 11px 0 10px; border-bottom: 1px solid var(--rule); }
+  .analysis > div.wide { grid-column: 1 / -1; background: var(--purple-bg); margin-top: 8px; padding: 9px 11px; border-left: 3px solid var(--purple); border-bottom: 0; }
+  .analysis h3 { margin: 0 0 4px; color: var(--muted); font-size: 11.5px; letter-spacing: .1em; font-weight: 700; text-transform: uppercase; }
+  .analysis > div.wide h3 { color: var(--purple); }
+  .analysis p { margin: 0; color: var(--ink); font-size: 14.5px; line-height: 1.75; }
+
+  /* AI review */
+  details.review { margin-top: 10px; border: 1px solid #e4c26d; border-radius: 5px; background: #fffaf0; overflow: hidden; }
+  details.review summary { cursor: pointer; padding: 8px 11px; color: #6b4300; font-size: 13.5px; font-weight: 700; list-style: none; background: #fff4d8; }
+  details.review summary::-webkit-details-marker { display: none; }
+  .review-body { padding: 8px 13px 12px; border-top: 1px solid #f0dfb4; }
+  .review-block { padding: 9px 0; border-bottom: 1px solid #f0dfb4; }
+  .review-block:last-of-type { border-bottom: 0; }
+  .review-block h3 { margin: 0 0 4px; color: #6b4300; font-size: 12.5px; letter-spacing: .08em; font-weight: 700; }
+  .review-block ul { margin: 0; padding-left: 19px; }
+  .review-block li { margin: 3px 0; color: var(--ink); font-size: 14px; line-height: 1.75; }
+  .review-meta { margin: 9px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+  @media print { details.review { break-inside: avoid; } details.review[open] .review-body { display: block; } }
+
+
+  /* floating table of contents */
+  .toc { position: fixed; z-index: 60; font-family: var(--sans); }
+  .toc-toggle { display: none; border: 1px solid var(--blue); background: #fff; color: var(--blue); padding: 7px 13px; font-size: 13px; font-weight: 650; box-shadow: 0 8px 24px -12px rgba(23,33,30,.45); cursor: grab; user-select: none; }
+  .toc-toggle:active { cursor: grabbing; }
+  .toc-toggle:hover { background: var(--blue-bg); }
+  .toc-panel { background: #fff; }
+  .toc-panel[hidden] { display: none; }
+  .toc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 11px; border-bottom: 1px solid var(--rule); color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; position: sticky; top: 0; background: #fff; z-index: 1; }
+  .toc-close { border: 0; background: transparent; color: var(--muted); font-size: 15px; line-height: 1; padding: 2px 3px; }
+  .toc-list { list-style: none; margin: 0; padding: 7px 9px 11px; counter-reset: toc; }
+  .toc-list li { counter-increment: toc; margin: 0; border-bottom: 1px solid #ece8de; }
+  .toc-list li:last-child { border-bottom: 0; }
+  .toc-list a { display: grid; grid-template-columns: 30px 1fr; gap: 8px; padding: 7px 3px; color: var(--ink); text-decoration: none; font-size: 12.5px; line-height: 1.45; }
+  .toc-list a:hover { color: var(--blue); background: var(--blue-bg); }
+  .toc-no { font-family: var(--mono); font-size: 11px; color: var(--orange); }
+
+  /* desktop: persistent left sidebar, starts open, can collapse */
+  @media (hover: hover) and (pointer: fine) {
+    body { transition: padding-left .18s ease; }
+    body.toc-open { padding-left: 264px; }
+    .toc { left: 0; top: 0; bottom: 0; width: 264px; height: 100vh; overflow: auto; background: #fff; border-right: 1px solid var(--rule); padding: 18px 13px 24px; transition: width .18s ease, padding .18s ease; }
+    .toc.collapsed { width: 0; padding: 0; border-right: 0; overflow: visible; }
+    .toc-panel { position: static; width: auto; max-height: none; border: 0; box-shadow: none; }
+    .toc.collapsed .toc-panel { display: none; }
+    .toc-head { padding: 0 2px 12px; position: static; border-bottom: 1px solid var(--rule); margin-bottom: 2px; }
+    .toc-close { font-size: 12px; border: 1px solid var(--rule); border-radius: 4px; padding: 3px 8px; }
+    .toc.collapsed .toc-toggle { display: block; position: fixed; left: 0; top: 78px; border-radius: 0 8px 8px 0; border-left: 0; padding: 8px 9px; }
+  }
+
+  /* mobile: narrow vertical floating tab */
+  @media (hover: none), (pointer: coarse) {
+    .toc { left: 0; top: auto; bottom: 18px; }
+    .toc-toggle { display: block; writing-mode: vertical-rl; text-orientation: mixed; letter-spacing: .10em; line-height: 1; padding: 9px 6px; min-height: 64px; width: 30px; font-size: 12px; border-radius: 0 7px 7px 0; box-shadow: 0 8px 24px -12px rgba(23,33,30,.5); touch-action: none; }
+    .toc.right .toc-toggle { border-radius: 7px 0 0 7px; }
+    .toc-panel { position: fixed; right: 10px; left: 10px; bottom: 58px; top: auto; width: auto; max-height: 58vh; overflow: auto; border: 1px solid var(--rule); border-radius: 7px; box-shadow: 0 24px 70px -30px rgba(23,33,30,.55); }
+  }
+  @media print { body.toc-open { padding-left: 0 !important; } .toc { display: none !important; } }
+
+  /* key nums + footer */
+
+  .keynums { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-top: 12px; }
+  .keynums .label { color: var(--muted); font-size: 11.5px; letter-spacing: .08em; margin-right: 3px; }
+  .kn { display: inline-block; border: 1px solid var(--rule); border-radius: 3px; padding: 2px 7px; font-family: var(--mono); font-size: 12px; color: var(--ink); background: #fff; }
+  .entry-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 13px; }
+  .entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-left: auto; }
+  .status-select { border: 1px solid var(--rule); background: #fff; color: var(--muted); padding: 3px 6px; font-size: 12px; border-radius: 3px; }
+  .textbtn { border: 0; background: transparent; color: var(--blue); font-size: 12.5px; padding: 2px 0; }
+  .textbtn:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .link { color: var(--blue); font-size: 12.5px; text-decoration: none; }
+  .link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  details.abstract { margin-top: 11px; }
+  details.abstract summary { cursor: pointer; color: var(--muted); font-size: 12.5px; list-style: none; }
+  details.abstract summary::-webkit-details-marker { display: none; }
+  details.abstract summary::before { content: "＋ "; color: var(--blue); }
+  details.abstract[open] summary::before { content: "－ "; }
+  .abstract-block + .abstract-block { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--rule); }
+  .abstract-lang { font-family: var(--mono); font-size: 10.5px; letter-spacing: .10em; text-transform: uppercase; color: var(--orange); margin-bottom: 3px; }
+  .abstract-block p { margin: 0; }
+  .abstract p { margin: 8px 0 0; padding: 10px 11px; border: 1px solid var(--rule); border-radius: 3px; background: #fff; color: var(--muted); font-size: 13.5px; line-height: 1.75; }
+  .note-wrap { margin-top: 10px; padding: 10px; border: 1px solid var(--rule); border-radius: 3px; background: #fff; }
+  .note-wrap[hidden] { display: none; }
+  .note-area { width: 100%; min-height: 64px; resize: vertical; border: 1px solid var(--rule); border-radius: 3px; padding: 8px; font-size: 13.5px; line-height: 1.7; }
+  .note-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; color: var(--muted); font-size: 11.5px; }
+  .empty { display: none; padding: 50px 10px; text-align: center; color: var(--muted); border-bottom: 1px solid var(--rule); }
+  .empty.show { display: block; }
+  .empty b { display: block; font-family: var(--serif); font-size: 20px; color: var(--ink); margin-bottom: 4px; }
+  .footer { padding: 22px 0 38px; color: var(--muted); font-size: 12.5px; }
+  .footer .row { display: flex; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; }
+  .footer a { color: var(--blue); }
+  .toast { position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 12px); background: var(--ink); color: #fff; padding: 7px 13px; border-radius: 3px; font-size: 12.5px; opacity: 0; pointer-events: none; transition: .18s ease; z-index: 50; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+
+  @media (max-width: 760px) {
+    .wrap { width: min(100% - 24px, 1120px); }
+    .title-row { display: block; }
+    .issue { text-align: left; margin-top: 14px; }
+    .entry { grid-template-columns: 46px minmax(0, 1fr); gap: 11px; padding: 22px 0; }
+    .no { font-size: 23px; }
+    .analysis { grid-template-columns: 1fr; }
+    .analysis > div.wide { grid-column: auto; }
+    .entry h2 { font-size: 21px; }
+    .entry-actions { margin-left: 0; }
+    .coverage-table th, .coverage-table td { padding: 6px 8px; font-size: 12px; }
+  }
+  @media print {
+    :root { --page: #fff; --sheet: #fff; --ink: #000; --muted: #222; --faint: #333; --rule: #bbb; }
+    body { font-size: 10.5pt; background: #fff; }
+    .keywordbar, .toolbar, .tools, .entry-actions, .note-wrap, .toast, .list-head { display: none !important; }
+    .masthead .wrap { padding: 0 0 12px; }
+    .workspace { padding-top: 8px; }
+    .entry { break-inside: avoid; page-break-inside: avoid; padding: 14px 0; grid-template-columns: 42px 1fr; gap: 10px; }
+    .summary
+    details.abstract { display: none; }
+    .footer { padding-top: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body id="top">
+<header class="masthead">
+  <div class="wrap">
+    <div class="topline">
+      <div class="date" id="asOf">—</div>
+      <div class="tools">
+        <button class="tool" id="exportBtn" type="button">导出笔记</button>
+        <button class="tool" id="printBtn" type="button">打印</button>
+      </div>
+    </div>
+    <div class="title-row">
+      <div>
+        <h1 id="pageTitle">文献速递</h1>
+        <p class="subtitle" id="pageSubtitle">容错量子计算与超导量子计算机仿真</p>
+      </div>
+      <div class="issue">
+        <div class="issue-date" id="issueDate">2026-11-09</div>
+        <div class="issue-counts" id="issueCounts">—</div>
+      </div>
+    </div>
+    <div id="coverage"></div>
+  </div>
+</header>
+
+<nav class="keywordbar" aria-label="按关键词筛选">
+  <div class="wrap" id="keywordBar"></div>
+</nav>
+
+<main class="workspace">
+  <div class="wrap">
+    <div class="list-head">
+      <span id="listSummary">—</span>
+      <span>重要性为阅读优先级，不是论文质量评级</span>
+    </div>
+    <div class="entries" id="entries"></div>
+    <div class="empty" id="emptyState"><b>这个关键词下暂无条目</b>点“全部”回到完整列表。</div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap row">
+    <span>公式直接写在“结论 / 问题 / 方法 / 结果 / 主要贡献”等字段里，用 LaTeX 书写，由 MathJax 渲染。</span>
+    <span>生成于 <span id="generatedAt"></span> · <a id="scopeLink" href="../SCOPE.md" target="_blank" rel="noopener">检索范围</a> · <a href="#top">回到顶部 ↑</a></span>
+  </div>
+</footer>
+
+<div class="toc" id="toc">
+  <button class="toc-toggle" id="tocToggle" type="button" aria-expanded="false" aria-controls="tocPanel">目录</button>
+  <nav class="toc-panel" id="tocPanel" hidden aria-label="文章目录">
+    <div class="toc-head"><span>文章目录</span><button class="toc-close" id="tocClose" type="button" aria-label="关闭目录">×</button></div>
+    <ol class="toc-list" id="tocList"></ol>
+  </nav>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [["\\(", "\\)"]],
+    displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+    processEscapes: true
+  },
+  svg: { fontCache: "global", scale: 0.98 },
+  options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] }
+};
+</script>
+<script src="../assets/mathjax/tex-svg.js"></script>
+<script id="report-data" type="application/json">{"meta":{"title":"文献速递","subtitle":"6 篇入选（预算 9，必读 2）· 52 条新增候选 · PR 1 / arXiv 5","issue_date":"2026-12-29","as_of":"2026-12-29 12:00 +08:00","window":"数据范围：2026-12-28 12:01 → 2026-12-29 12:00（上次抓取 → 本次抓取）","note":"窗口 23.97 小时。16 个来源中 14 个正常：arXiv 抓取 41 条、PR 40 条；其余正常来源无新增。Nature 系列 8 个 RSS 均返回 HTTP 503（Backend is unhealthy），标为 partial；Quantum 超时，标为 error。共抓取 81 条，新增候选 52 条（PR 11、arXiv 41）。selection_budget 建议 9 篇、必读 6 篇；按内容逐条核对后收录 6 篇，未凑数收录范围外论文。","scope_href":"../SCOPE.md","generated_at":"2026-12-29T12:32:09+08:00","collection_window":"数据范围：2026-12-28 12:01 → 2026-12-29 12:00（上次抓取 → 本次抓取）","new_candidates":52,"journals":[{"group":"预印本","label":"预印本","kind":"group","raw":41,"screened":8,"included":5,"status":"ok"},{"group":"预印本","label":"arXiv","kind":"journal","raw":41,"screened":8,"included":5,"status":"ok"},{"group":"预印本","label":"Cryptology ePrint Archive","kind":"journal","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"PR 系列","label":"PR 系列","kind":"group","raw":11,"screened":0,"included":1,"status":"ok"},{"group":"PR 系列","label":"PRX Quantum","kind":"journal","raw":1,"screened":0,"included":1,"status":"ok"},{"group":"PR 系列","label":"Physical Review X","kind":"journal","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"PR 系列","label":"Physical Review Research","kind":"journal","raw":5,"screened":0,"included":0,"status":"ok"},{"group":"PR 系列","label":"Physical Review Letters","kind":"journal","raw":3,"screened":0,"included":0,"status":"ok"},{"group":"PR 系列","label":"Physical Review A","kind":"journal","raw":1,"screened":0,"included":0,"status":"ok"},{"group":"PR 系列","label":"Physical Review Applied","kind":"journal","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"PR 系列","label":"Reviews of Modern Physics","kind":"journal","raw":1,"screened":0,"included":0,"status":"ok"},{"group":"Nature 系列","label":"Nature 系列","kind":"group","raw":0,"screened":0,"included":0,"status":"partial"},{"group":"Nature 系列","label":"Nature","kind":"journal","raw":0,"screened":0,"included":0,"status":"partial"},{"group":"Nature 系列","label":"Nature Physics","kind":"journal","raw":0,"screened":0,"included":0,"status":"partial"},{"group":"Nature 系列","label":"Nature Communications","kind":"journal","raw":0,"screened":0,"included":0,"status":"partial"},{"group":"Nature 系列","label":"npj Quantum Information","kind":"journal","raw":0,"screened":0,"included":0,"status":"partial"},{"group":"Nature 系列","label":"Communications Physics","kind":"journal","raw":0,"screened":0,"included":0,"status":"partial"},{"group":"Nature 系列","label":"Nature Electronics","kind":"journal","raw":0,"screened":0,"included":0,"status":"partial"},{"group":"Nature 系列","label":"Nature Materials","kind":"journal","raw":0,"screened":0,"included":0,"status":"partial"},{"group":"Nature 系列","label":"Nature Nanotechnology","kind":"journal","raw":0,"screened":0,"included":0,"status":"partial"},{"group":"会议","label":"会议","kind":"group","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"会议","label":"QIP","kind":"conference","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"会议","label":"STOC","kind":"conference","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"会议","label":"FOCS","kind":"conference","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"会议","label":"SODA","kind":"conference","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"会议","label":"ICML","kind":"conference","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"会议","label":"NeurIPS (NIPS)","kind":"conference","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"会议","label":"WADS","kind":"conference","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"Quantum","label":"Quantum","kind":"single","raw":0,"screened":0,"included":0,"status":"error"},{"group":"Science Advances","label":"Science Advances","kind":"single","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"SciPost Physics","label":"SciPost Physics","kind":"single","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"AVS Quantum Science","label":"AVS Quantum Science","kind":"single","raw":0,"screened":0,"included":0,"status":"ok"},{"group":"Quantum Science and Technology","label":"Quantum Science and Technology","kind":"single","raw":0,"screened":0,"included":0,"status":"ok"}],"coverage_totals":{"raw":81,"deduped":52,"screened":8,"included":6,"errors":["quantum"]}},"articles":[{"id":"pr-10.1103/vxpb-vjwl","no":1,"topics":["纠错码"],"source":"PR 系列","venue":"PRX Quantum","published":"2026-12-28","title":"Sequences of Bivariate Bicycle Codes from Covering Graphs","title_zh":"由覆盖图生成二元自行车码序列","authors":["Benjamin C. B. Symons","Abhishek Rajput","Dan E. Browne"],"abstract":"We show that given an instance of a bivariate bicycle (BB) code, it is possible to generate an infinite sequence of new BB codes using increasingly large covering graphs of the original code's Tanner graph. When a BB code has a Tanner graph that is an h-fold covering of the base BB code's Tanner graph, we refer to it as an h-cover code. We show that for a BB code to be an h-cover code, its lattice parameters and defining polynomials must satisfy simple algebraic conditions relative to those of the base code. By extending the graph covering map to a chain map, we show there are induced projection and lifting maps on (co)homology that enable the projection and lifting of logical operators and, in certain cases, automorphisms between the base and the cover code. The search space of cover codes is considerably reduced compared to the full space of possible polynomials and we find that many interesting examples of BB codes, such as the [[144,12,12]] gross code, can be viewed as cover codes. We also apply our method to search for BB codes with weight 8 checks and find many new codes, including a [[64,14,8]] and [[144,14,14]] code. For an h-cover code of an [[n,k,d]] BB code with parameters [[n_h=hn,k_h,d_h]], we prove that k_h >= k for any h, and d_h <= hd when h is odd. Furthermore if h is odd and k_h = k, we prove the distance lower bound d <= d_h. We conjecture it is always true that an h-cover BB code of a base [[n,k,d]] BB code obeys the distance bounds d <= d_h <= hd. While the focus of this work is on bivariate bicycle codes, we expect these methods to generalize readily to many group-algebra codes and to certain code constructions involving hypergraph, lifted, and balanced products.","importance":5,"importance_reason":"从任意 BB 码出发用覆盖图构造无限码族，给出格点参数与定义多项式的代数条件，并把覆盖映射提升为链映射以投影/提升逻辑算符；恢复 gross code 并给出多组权重 8 新码，直接推进 qLDPC 码族构造与距离界。","summary":"证明 BB 码的 h-覆盖码需满足格点参数整除与多项式模条件；将图覆盖延拓为链映射，投影/提升逻辑算符并恢复 [[144,12,12]] gross code；权重 8 搜索得到 [[64,14,8]]、[[144,14,14]]、[[192,20,<=16]]、[[288,14,<=24]]，并证明 k_h>=k、h 奇数时 d_h<=hd。","problem":"BB 码参数搜索空间大、码族构造缺少系统办法；核心问题是：给定一个 BB 码，何时能由覆盖图生成新的 BB 码，其逻辑算符、距离和自同构如何从基码继承？","method":"将 Tanner 图覆盖条件化为格点参数整除及定义多项式模条件；把覆盖映射延拓为投影/提升链映射，导出 (co)homology 映射；用该框架搜索权重 8 BB 码并构造奇偶 h 的界。","result":"恢复 gross code 等为覆盖码，找到 [[64,14,8]]、[[144,14,14]]、[[192,20,<=16]]、[[288,14,<=24]]；证明 k_h>=k、奇数 h 时 d_h<=hd，且 h 奇、k_h=k 时 d_h>=d；qutrit 例子 [[48,4,7]]_3、[[72,4,8]]_3。","contribution":"把覆盖图作为 BB 码的系统生成器与距离/逻辑算符分析工具，给出可验证的代数条件，并展示权重 8 码的参数收益；方法可推广到群代数码等。","limitation":"偶数 h 的距离下界仍是猜想；距离计算仍是瓶颈；权重 8 校验增加实现复杂度与非局域性；未给解码器、阈值或硬件评估。","key_numbers":["[[64,14,8]]、[[144,14,14]]、[[192,20,<=16]]、[[288,14,<=24]] 权重 8 码","k_h >= k；h 奇数时 d_h <= hd","h 奇且 k_h=k 时 d_h >= d","qutrit：[[48,4,7]]_3、[[72,4,8]]_3"],"url":"https://doi.org/10.1103/vxpb-vjwl","doi":"10.1103/vxpb-vjwl","read_depth":"全文","review":{"verdict":"接受","confidence":"高","correctness":"覆盖码的代数条件、图覆盖到链映射的延拓以及投影/提升诱导的同调映射在文内自洽；由链映射维数关系得到 \\(k_h\\ge k\\)，奇数 \\(h\\) 的距离界由提升码字的权重计数与覆盖次数控制。gross code 作为覆盖码、权重 8 新码及 qutrit 例子均可由给出的参数/多项式条件复核。我核对了全文的定理陈述、主要证明与结论，未逐一重新穷举所有小码的距离。","weaknesses":"1. 偶数 \\(h\\) 的距离下界仍是猜想，文中没有证明，只在小码上支持。\n2. 距离计算仍是主要瓶颈，部分新码只给上界，如 \\([[192,20,\\le16]]\\)，需与精确距离和现有 qLDPC 表比较。\n3. 权重 8 校验虽改善参数，但增加稳定子测量复杂度，未做电路级阈值或解码评估。\n4. 覆盖映射只在部分情形保证自同构投影/提升，方法向一般群代数码、超图/lifted/balanced product 的推广仍是预期而非定理。\n5. 没有给出利用覆盖结构的解码器或硬件资源估计，实际性能提升未量化。","overclaim":"摘要的「infinite sequence」与「many interesting examples」有构造和例子支撑；但把覆盖码称为 BB 码的系统生成器，并预期推广到群代数码、超图/lifted/balanced product，超出现有证明。标题的「sequences」不应理解为所有覆盖都保持相同距离或 LDPC 性质。","citations":"应补充与 lifted product、hypergraph product、generalized bicycle code、covering/lifted product qLDPC 的覆盖图构造的直接比较；gross code 与权重 8 qLDPC 搜索需对照既有码表；自同构/逻辑算符投影的文献也应更完整。现有引用覆盖 BB 码、群代数、覆盖图和 qLDPC 基础。","questions":"1. 偶数 \\(h\\) 的 \\(d\\le d_h\\) 是否对所有 BB 码成立？若否，最小反例是什么？\n2. \\(h\\) 为奇数且 \\(k_h>k\\) 时，\\(d_h\\ge d\\) 的条件能否放宽？\n3. 覆盖码的距离上界是否可计算而不必穷举？\n4. 哪些新码的距离已精确确定、哪些只是上界？\n5. 能否用覆盖图设计递归解码器并给阈值？\n6. 权重 8 校验在平面/模块化布局中的连接开销多大？","basis":"已读全文（经 arXiv:2511.13560 获取的 PRX Quantum 稿）：摘要、引言、覆盖码定义与代数条件、链映射/同调构造、距离界定理、权重 8 搜索、qutrit 扩展、结论与参考文献；未复算全部距离搜索与附录证明。"}},{"id":"arxiv-2612.42235","no":2,"topics":["纠错码","大规模仿真"],"source":"arXiv","venue":"arXiv","published":"2026-12-25","title":"Inter-Module Surface-Code Communication at Full Distance with $\\boldsymbol{d}$ Noisy Links and $\\boldsymbol{d/2}$ Rounds","title_zh":"以 \\(d\\) 条噪声链路和 \\(d/2\\) 轮实现满距离的模块间表面码通信","authors":["Yuga Hirai","Yasunari Suzuki"],"abstract":"Modular architectures are a promising route to large-scale fault-tolerant quantum computers. However, the links between modules are much noisier than the gates within a module, so the number of inter-module links and rounds should be kept small. In the surface code, conventional inter-module lattice surgery requires $2d$ noisy links per round and $d$ rounds of syndrome extraction to preserve the full fault distance $d$. Although extensive efforts have been made to reduce the number of links, they cannot preserve the full fault distance, require more than $d$ links, or require $d$ syndrome-extraction rounds. Moreover, the existing literature mainly focuses on inter-module lattice surgery, and the applicability of these techniques to boundary-connected surface codes has not been well studied. Here, we propose inter-module surface-code communication protocols that require only $d$ noisy links per round and $d/2$ syndrome-extraction rounds while preserving the full fault distance. To reduce noisy links and syndrome-extraction rounds, we use the hex-grid implementation of the surface code and temporally encoded lattice surgery. This combination also keeps the decoding graphs matchable. We also show that our interfaces can be applied to boundary-connected surface codes to implement hyperbolic surface codes. Although there are weight-six and weight-eight stabilizers that span multiple modules, we provide syndrome-extraction circuits on a hex-grid lattice that preserve the fault distance with only four layers of CNOT gates. We numerically evaluate their logical error rates under circuit-level noise models and explore several physical interfaces, such as long-range couplers with direct CNOT gates and Bell-pair links that support asynchronous Bell-pair generation or Bell measurements.","importance":5,"importance_reason":"将模块间通信从每轮 \\(2d\\) 条噪声链路降到 \\(d\\) 条，并在保持满故障距离的同时用 TELS 将轮数降至平均 \\(d/2\\)；给出六边形格点接口、保持可匹配解码图的线路，以及两种边界连接的实现，直接针对模块化容错架构的互连瓶颈。","summary":"在六边形格点表面码上用时间编码格点手术，构造仅需每轮 \\(d\\) 条噪声链路、平均 \\(d/2\\) 轮即可保持满距离的模块间接口；解码图仍可匹配，权重 6/8 稳定子用 4 层 CNOT 提取，并给出边界连接与超曲面码扩展及电路级噪声评估。","problem":"模块间链路比模块内门噪声大得多；传统 lattice surgery 需每轮 \\(2d\\) 条链路、\\(d\\) 轮稳定子提取，已有减少链路的方法往往牺牲满故障距离或仍需超过 \\(d\\) 条链路/\\(d\\) 轮，且对边界连接码适用性不明。","method":"采用六边形格点表面码与时间编码 lattice surgery（TELS）；设计 long-range coupler、Bell pair 和 Bell measurement 等接口；把接口 TELS 化；为跨模块权重 6/8 稳定子给四层 CNOT 提取线路；在 SI1000 电路级噪声下用匹配解码器评估。","result":"接口每轮仅用 \\(d\\) 条噪声链路并保持满距离；模块间 lattice surgery 平均 \\(d/2\\) 轮，每逻辑 Bell 对平均 \\(d^2/2\\) 次噪声物理通信；权重 6/8 稳定子仅 4 层 CNOT；在 \\(d\\le11\\) graphlike、\\(d\\le5\\) 含 hyperedge 验证满距离；walking circuit 逻辑错误率最低。","contribution":"给出同时节省链路数和轮数、且不牺牲故障距离的模块间通信协议，并证明解码图可匹配、可整体用匹配解码，扩展到边界连接表面码和超曲面码。","limitation":"仅数值仿真，无硬件；单一噪声模型和匹配解码器；TELS 的 metacheck 开销与错误率较高，\\(d/2\\) 是平均/渐近而非逐实例严格；Bell 对和接口开销未完全核算，TELS 路径带来额外最短 X 错误。","key_numbers":["每轮 \\(d\\) 条噪声链路，平均 \\(d/2\\) 轮","每个逻辑 Bell 对平均 \\(d^2/2\\) 次噪声物理通信","权重 6/8 稳定子提取仅 4 层 CNOT","\\(d\\le11\\)（graphlike）、\\(d\\le5\\)（含 hyperedge）验证满故障距离"],"url":"https://arxiv.org/abs/2612.42235","pdf_url":"https://arxiv.org/pdf/2612.42235v1","doi":"","read_depth":"全文","review":{"verdict":"接受","confidence":"中高","correctness":"六边形格点表面码的接口、时间编码 lattice surgery 的时序构造以及保持解码图可匹配的论证在文内自洽；用 \\(d\\) 条链路和平均 \\(d/2\\) 轮的关键是只保留接口所需的 \\(d\\) 条链路并在时间上复用，权重 6/8 稳定子用 4 层 CNOT 提取的线路与满距离验证在 \\(d\\le11\\) graphlike、\\(d\\le5\\) hyperedge 的数值中相互支持。我读了 SI1000 模型、距离验证、两种物理接口与结论，未独立重算每个接口的电路级阈值。","weaknesses":"1. 仅数值仿真，无硬件；只用一个电路级噪声模型和匹配解码器，结论对偏置噪声、相关噪声与解码器选择的稳健性未评估。\n2. TELS 的 metacheck 探测器多且敏感，模块间逻辑错误率偏高；这些开销与接口错误是否在更大 \\(d\\) 下仍可接受，未给出阈值外推。\n3. \\(d/2\\) 轮是平均/渐近意义，逐实例的最坏轮数、常数轮或放宽路径的改进尚未系统证明。\n4. Bell 对生成、存储、异步等待与接口重配置的物理开销未完整核算；长程直接 CNOT 与 Bell 测量链路的故障相关性也不明。\n5. TELS 路径引入额外最短 X 型错误，文中指出但未给出抑制方案。","overclaim":"「满故障距离」是在给定构造、噪声模型与匹配解码下验证的，不宜外推为对所有物理实现或所有噪声都满距离；「\\(d/2\\) 轮」是平均/渐近，不应读成每个实例都严格不超过 \\(d/2\\)。接口可应用于边界连接表面码与超曲面码有构造支持，但并非对所有模块化码通用。","citations":"应更直接比较既有的模块间 lattice surgery、时间编码/并行综合征提取、hex-grid 表面码、Bell-pair 链接和超曲面码工作；对先前减少链路的方案为何不保满距离/仍需更多轮，需给出逐项参数对照；再补硬件链路速率与 Bell 对生成保真度文献。","questions":"1. 最坏情况下每轮所需链路数和轮数是多少，\\(d/2\\) 的偏差如何随 \\(d\\) 缩放？\n2. \\(d\\le11\\)、\\(d\\le5\\) 的满距离验证能否扩展到更大码距或非图状 hyperedge？\n3. metacheck 探测器的敏感性是否限制 TELS 的阈值，如何用解码器加权或线路改造降低？\n4. Bell 对异步生成/测量的延迟与保真度要求是什么，对接口逻辑错误率的贡献多大？\n5. 边界连接超曲面码的接口是否在所有参数下都保持距离与可匹配性？\n6. 4 层 CNOT 的权重 8 稳定子提取在长程耦合器上如何排布，是否引入额外串扰？","basis":"已读全文 txt（arXiv:2612.42235）：摘要、引言、六边形格点接口、TELS 时序、权重 6/8 稳定子线路、距离验证、SI1000 电路级仿真、两种物理接口、讨论与结论；未独立重跑全部数值。"}},{"id":"arxiv-2612.42357","no":3,"topics":["编译与验证"],"source":"arXiv","venue":"arXiv","published":"2026-12-26","title":"Repeat-until-success for arbitrary single-qubit unitary synthesis with Clifford$+T$","title_zh":"用 Clifford+\\(T\\) 的重复直到成功电路合成任意单比特酉","authors":["Christoph Fleckenstein","Enrique Naranjo-Bejarano","Wolfgang Lechner"],"abstract":"Repeat-until-success circuits and circuits with fallback approximate single-qubit gates with fewer $T$ gates than ancilla-free Clifford$+T$ circuits, but existing protocols approximate $z$ rotations, so a general unitary needs three of them. We compile an arbitrary single-qubit unitary directly into one two-qubit repeat-until-success circuit with a single ancilla. Because the success probability does not have to be $1$, candidate solutions no longer need unit norm, which enlarges the search region compared with deterministic synthesis. This halves the $T$-count per bit of precision: one attempt scales as $1.55\\log_2(1/\\varepsilon)$ for precision $\\varepsilon$, against $3\\log_2(1/\\varepsilon)$ for deterministic synthesis. With retries after failures or a deterministic fallback, the prefactor grows only mildly, to $1.57$. Mixing protocols halves the cost once more, to $0.77\\log_2(1/\\varepsilon)$.","importance":4,"importance_reason":"把任意单比特酉直接编译成含一个辅助比特的单个双比特 RUS 电路，使一次尝试的 T 计数从确定性合成的 \\(3\\log_2(1/\\varepsilon)\\) 降到 \\(1.55\\log_2(1/\\varepsilon)\\)，并系统评估重试、回退与混合协议的代价；对非 Clifford 资源优化有直接意义。","summary":"直接合成任意单比特酉为一个双比特 RUS 电路；利用成功概率不必为 1 扩大搜索域，一次尝试 T 计数为 \\(1.55\\log_2(1/\\varepsilon)\\)，重试/回退约 1.57，混合协议降到 0.77，并在 \\(\\varepsilon=10^{-8}\\) 达到约 40 个 T 门（确定性 74.4）。","problem":"已有 RUS 方案多合成 \\(z\\) 旋转，一般单比特酉需三个；确定性 Clifford+T 合成每比特精度约 \\(3\\log_2(1/\\varepsilon)\\) 个 T 门，如何直接合成任意单比特酉并降低 T 计数？","method":"构造单个双比特 RUS 电路（一个辅助比特），用几何锥论证成功概率不必为 1 以扩大候选搜索域；设计重试链与确定性回退，并用线性规划混合多种协议；对 Haar 随机目标做 T 计数与运行时间基准。","result":"一次尝试 T 计数标度为 \\(1.547\\pm0.003\\)，确定性为 \\(3.004\\pm0.005\\)；重试/回退分别增加约 \\(0.32\\)–\\(0.94\\) 与 \\(0.49\\)–\\(1.71\\) 个 T 门，标度约 1.57；混合协议可行于 898/900 目标-精度对，标度 \\(0.770\\pm0.002\\)；\\(10^{-8}\\) 时约 40.0 vs 74.4 个 T 门。","contribution":"给出任意单比特酉的直接 RUS 编译，量化尝试/重试/回退/混合的 T 计数与经典合成时间，展示 T 计数下降约一半乃至四分之一，并给出可复现基准。","limitation":"仅单比特酉；需辅助比特、测量、前馈和预编译重试链；只报 T 计数，未计魔术态蒸馏/培养的总成本；经典合成时间随精度增长；T 最优性只在所选族内；混合 LP 有 2/900 不可行；无硬件演示。","key_numbers":["一次尝试 \\(1.547\\log_2(1/\\varepsilon)\\) 个 T 门；确定性 \\(3.004\\log_2(1/\\varepsilon)\\)","重试/回退标度约 1.57；混合 \\(0.770\\log_2(1/\\varepsilon)\\)","\\(\\varepsilon=10^{-8}\\) 时 40.0 个 T 门 vs 74.4","Apple M2 单核：\\(10^{-8}\\) 时 0.46 s，确定性 0.09 s"],"read_depth":"全文","url":"https://arxiv.org/abs/2612.42357","pdf_url":"https://arxiv.org/pdf/2612.42357v1","doi":"","review":{"verdict":"接受","confidence":"中高","correctness":"把任意单比特酉直接编译为含一个辅助比特的双比特 RUS 电路、且成功概率不必为 1 的几何锥论证是核心；一次尝试的 \\(1.547\\log_2(1/\\varepsilon)\\) 标度、重试/回退约 1.57、混合协议 0.770 与 Haar 随机基准一致。统计含不确定度，并给出经典合成时间；我检查了方法、基准、结论与局限，未复现几何锥搜索和线性规划。","weaknesses":"1. 只处理单比特酉；一般量子线路仍需把多比特门分解，端到端 T 计数和辅助比特开销未给。\n2. 需辅助比特、测量、前馈和预编译重试链；只报 T 计数，未计魔术态蒸馏/培养、测量与反馈的总成本，实际收益可能被抵消。\n3. 经典合成时间随精度增长，高精度单目标已达秒级，编译大量门的在线成本需评估。\n4. T 最优性只在所选协议族内；平价/对称性假设是经验性而非定理；混合 LP 在 2/900 目标-精度对上不可行且只用五种协议，不能外推所有目标。\n5. 无硬件或含噪仿真，测量错误、前馈延迟和失败后的相干性损失均未建模。","overclaim":"「减半」针对一次尝试相对确定性合成的 T 计数；加入重试或回退后仍有约 1.57 的因子，但只统计 T 门。混合协议「再减半」基于 898/900 可行 LP 与理想测量，不应读成对任意目标、精度和硬件都成立；T 计数也未包含纠错与魔术态成本。","citations":"应补充与已有 RUS 电路、z 旋转 RUS、无辅助比特 Clifford+T 合成、回退电路和魔术态蒸馏成本的定量比较；线性规划混合与协议选择需引用相应多目标/库方法；硬件前馈与测量错误对 RUS 的影响应引用实验文献。","questions":"1. 失败检测所需的测量和前馈错误如何影响总错误率，是否需重复准备辅助比特？\n2. 报告是否包含失败后的 Pauli 修正、补偿门和辅助比特重置的 T/时间成本？\n3. 重试次数的分布是什么，最坏情况下 T 计数是否有非平凡上界？\n4. 对典型多比特线路，把所有单比特门换成该 RUS 后总 T 计数与运行时长是多少？\n5. 2/900 个 LP 不可行对是否属于容差过紧或协议族不足，如何扩展？\n6. 平价假设在小 \\(\\varepsilon\\)、非对称目标和任意旋转轴下是否仍成立？\n7. 能否把混合协议选择提前编译成查表，以控制经典运行时间？\n8. 与确定性合成相比，魔术态培养的总开销在什么精度区间才真正更优？","basis":"已读全文 txt（arXiv:2612.42357）：摘要、引言、单辅助比特 RUS 构造、几何锥与成功概率、T 计数标度、重试/回退、混合协议线性规划、Haar 基准与运行时间、讨论及结论；未复现数值搜索与 LP。"}},{"id":"arxiv-2612.41936","no":4,"topics":["算法","测控与噪声"],"source":"arXiv","venue":"arXiv","published":"2026-12-25","title":"Measurement-Efficient Strategy for an Adaptive Trotter Algorithm","title_zh":"自适应 Trotter 算法的测量高效策略","authors":["Silin Ren","Marin Bukov","Markus Heyl","Roderich Moessner","Hongzheng Zhao"],"abstract":"Many quantum algorithms rely on measurement-based feedback to adaptively optimize control parameters. In digital quantum simulation, the adaptive Trotterization algorithm follows this paradigm by dynamically adjusting the Trotter step size while constraining deviations in conserved quantities. On quantum hardware, estimating state-dependent error profiles requires repeated measurements at every evolution step, posing a practical bottleneck to implementing ADA-Trotter. Here, we address this by developing a measurement-efficient framework that combines Derandomized Classical Shadows with Bayesian Optimization. We find that, despite their strong state dependence, Trotter error profiles are well approximated by low-order polynomials, a structure rooted in the Magnus expansion of the Trotterized evolution. Exploiting this physical structure in a Bayesian surrogate model allows us to concentrate measurements on identifying the largest permissible time step without reconstructing the entire error profile. We demonstrate our approach in a non-integrable quantum Ising chain, accurately reproducing many-body dynamics while reducing the measurement cost by more than an order of magnitude compared with direct polynomial fitting. More broadly, our results highlight how physics-informed classical analysis can enable measurement-efficient feedback in adaptive and variational quantum algorithms.","importance":3,"importance_reason":"把 derandomized classical shadows 与贝叶斯优化结合，利用 Magnus 展开给出的低阶多项式结构，只测阈值穿越点而不重建整个误差剖面；在非可积 Ising 链上把找临界步长的测量预算降约 14 倍、方差密度测量降约 25 倍，为自适应数字量子模拟的测量反馈提供实用方案。","summary":"结合 derandomized classical shadows 与贝叶斯优化估计 Trotter 误差剖面；用 Magnus 展开支撑的低阶多项式代理模型聚焦最大允许步长。非可积 Ising 链上保持动力学精度，同时将阈值点搜索测量预算降约 14 倍、能量方差密度测量降约 25 倍。","problem":"ADA-Trotter 每步需重复测量态依赖的守恒量误差剖面来选步长；直接多项式拟合测量成本高，成为硬件实施瓶颈，如何在不重建整个误差剖面的情况下找到最大允许步长？","method":"用 derandomized classical shadows 估能量方差密度；用 Magnus 展开解释误差剖面的低阶多项式结构，构建只含少数系数的贝叶斯多项式代理（等价于四参数 GP），通过贝叶斯优化定位阈值穿越点；在 \\(L=18\\) 非可积 Ising 链上做有限采样噪声仿真。","result":"在 \\(J_z=1,h_x=1,h_z=2\\)、20 步、约 \\(7.5\times10^4\\) shots/步等效高斯噪声下重现动力学，能量与方差密度保持在 \\(dE=0.05\\)、\\(d\\delta E^2=0.1\\) 内；BO 把阈值穿越点测量预算平均降约 \\(14\times\\)，DS 把每次方差密度评估的 shot 数降约 \\(25\times\\)。","contribution":"展示物理信息（Magnus 低阶结构）如何与经典影子、贝叶斯代理结合，降低自适应 Trotter 的在线测量开销；方法可扩展到其他误差指标、守恒量和变分/自适应算法。","limitation":"仅数值仿真，\\(L=18\\)、20 步、短时；高斯噪声模型；依赖低阶多项式和阈值穿越假设；未充分计入经典 BO/DS 与后处理开销；无硬件验证，新颖性主要在现有 DS/BO 的物理信息整合。","key_numbers":["阈值穿越点测量预算约降 \\(14\times\\)（BO vs 直接多项式拟合）","能量方差密度每次评估 shot 数约降 \\(25\times\\)（DS vs PM）","\\(L=18\\)、20 步、\\(J_z=1,h_x=1,h_z=2\\)","误差界 \\(dE=0.05\\)、\\(d\\delta E^2=0.1\\)；约 \\(7.5\times10^4\\) shots/步"],"read_depth":"全文","url":"https://arxiv.org/abs/2612.41936","pdf_url":"https://arxiv.org/pdf/2612.41936v1","doi":"","review":{"verdict":"接受","confidence":"中高","correctness":"把 derandomized classical shadows 与贝叶斯优化结合、并利用 Magnus 展开使 Trotter 误差剖面在给定区间由低阶多项式近似的逻辑与数值一致；BO 只定位阈值穿越点，确实避免重建整个剖面。在 \\(L=18\\)、20 步、有限采样噪声的 Ising 仿真中，能量和方差密度保持在设定误差界内，BO 约 14 倍、DS 约 25 倍的测量预算节省有直接基线对照。我读了方法、仿真参数与讨论，未逐项核对影子估计和方差下界的统计细节。","weaknesses":"1. 仅数值仿真：\\(L=18\\)、20 步、短时、一维非可积 Ising 链；更大 \\(L\\)、长时间、二维/不同初态和不同误差指标的可扩展性未证明。\n2. 噪声取等效高斯有限采样模型，未包含真实硬件的偏置、串扰、测量 errors、漂移和反馈延迟；shadow 随机性对阈值判定的影响也需更细的统计保证。\n3. 低阶多项式与阈值穿越假设依赖小步长区的 Magnus 结构；大步长、强非线性或误差剖面非单峰时可能失效，多项式阶数和误差界的选择缺少系统敏感性分析。\n4. 只计量子测量预算，未充分计经典 BO/DS 后处理、协方差更新和在线决策开销；这些成本可能影响实际总耗时。\n5. 与其他自适应 Trotter、误差估计和采样策略缺少系统横评；新颖性主要在把已知 DS/BO 与物理结构整合。","overclaim":"「measurement cost reduced by more than an order of magnitude」是相对于直接多项式拟合、在给定仿真与阈值下的测量次数，不应外推为总运行时间或硬件端到端加速。\n「accurately reproducing dynamics」限于 \\(L=18\\)、20 步和所选误差界。","citations":"应补充 derandomized classical shadows、贝叶斯优化、Magnus 展开、自适应 Trotter 与反馈量子模拟的原始文献，并与其他 shadow/随机测量和自适应步长方法作定量对比；再引硬件上实时测量反馈与经典后处理开销的文献。","questions":"1. \\(L=18\\) 的结果在 \\(L=50\\)–\\(100\\)、更长时间和二维链上是否仍保持 14 倍/25 倍节省？\n2. 噪声非高斯、含偏置或测量错误时，DS 的方差估计与 BO 的阈值判定是否仍无偏，需多少额外 shot？\n3. 误差界 \\(dE=0.05\\)、\\(d\\delta E^2=0.1\\) 如何选定，放宽阈值是否会显著改变 14 倍结论？\n4. 多项式阶数需要随步长或时间增长吗，贝叶斯代理的系数数目如何选？\n5. 后验系数作为先验能减少采样，但会否把模型偏差累积到后续步长选择？\n6. 经典 BO/DS 的运算与反馈延迟是多少，能否在在线 Trotter 步间实时完成？\n7. 该方法能否推广到其他守恒量、开放系统或变分量子算法？\n8. 与直接拟合之外的代理模型相比，BO 的收益有多少来自物理先验、多少来自超参数调优？","basis":"已读全文 txt（arXiv:2612.41936）：摘要、引言、ADA-Trotter 背景、DS 与 BO 方法、Magnus 低阶多项式论证、Ising 链仿真参数与结果、测量预算对比、讨论与结论；未读取补充材料中的全部统计细节。"}},{"id":"arxiv-2612.42337","no":5,"topics":["测控与噪声"],"source":"arXiv","venue":"arXiv","published":"2026-12-26","title":"Universal Dephasing Crossover in Qubit Detector Calibration","title_zh":"量子比特探测器校准中的普适退相位交叉","authors":["Tariq Aziz","Augusto Smerzi","Dong Wang"],"abstract":"Quantum memory offers a means of improving detector calibration, yet how this advantage develops as detector noise decreases and the number of uses increases remains unresolved. By separating rotations of the detector effects from other parameter variations, we show that the optimal calibration enhancement among full-rank qubit detectors at high contrast is determined by phase estimation under independent dephasing. This correspondence establishes a universal crossover from coherent accumulation, with enhancement proportional to the number of uses, to a noise-limited regime with enhancement approaching one quarter of the detector contrast ratio. A simple rotating binary detector realizes this crossover. Adaptive control gains a lasting advantage over every parallel strategy including entangled ones when the number of uses stays near a third of the contrast ratio instead of growing at fixed noise. Our finding sets universal precision limits for full-rank qubit detectors of any design, and the adaptive advantage, intrinsic to phase estimation, extends beyond calibration.","importance":3,"importance_reason":"把全秩量子比特探测器的校准增强问题约化为独立退相位下的相位估计，给出从相干累积（增强正比于使用次数）到噪声受限（约为对比度四分之一）的普适交叉；并给出自适应策略相对所有并行策略的严格优势区间和噪声记忆开销。","summary":"在全部全秩量子比特探测器中，把高对比度最优校准增强约化为独立退相位相位估计，得到增强从正比于 \\(N\\) 到 \\(\\kappa_E/4\\) 的普适交叉；当使用次数约为对比度三分之一时自适应优于所有并行策略，并给出记忆退相位下的最优重置间隔。","problem":"量子记忆可提升探测器校准精度，但随着探测器噪声降低、使用次数增加，这种优势如何变化尚不清楚；需要比较自适应与含纠缠的并行策略，并刻画退相位和有限使用次数的限制。","method":"将探测器效应旋转移出，证明高对比度下最优校准增强等价于相位估计；对二元探测器解析求有限 \\(N\\) 最优界，用相关并行探针达到渐近界；数值优化六次使用的自适应协议；构造单记忆比特协议并优化定期重置间隔。","result":"给出普适交叉：相干区增强正比于 \\(N\\)，噪声受限区趋近 \\(\\kappa_E/4\\)。当 \\(N/\\kappa_E\to x\\) 时，显式区间 \\(0.30\\le x\\le0.40\\) 及 \\(x^*=2\\ln(11/10)\\) 上自适应严格优于所有并行策略超过 2%；二元探测器在 \\(6\\mid N\\) 且 \\(-N\\ln r_\\kappa\\in[0.60,0.80]\\) 时同样成立，1% 赋值错误下 \\(N=30,36\\) 增强超过 10。记忆协议给出 \\(L_{\rm opt}\\) 及 \\(N\\sim\\kappa_E\\) 时需 \\(\\gamma\\Delta t\\ll1/\\kappa_E\\)。","contribution":"为任何设计的全秩量子比特探测器给出普适精度上限，区分相干累积与噪声受限两种校准机制，并证明自适应控制相对所有并行（含纠缠）策略的持久优势及其现实参数窗口。","limitation":"理论工作，无实验；记忆理想，忽略制备、门、重置、末态测量误差和重置时间开销；单参数、噪声控制受限；多参数 Fisher 矩阵的迹不能决定单个参数精度，扩展到完整探测器层析仍需另行分析；高维探测器和重复使用多参数估计开放。","key_numbers":["噪声受限增强约 \\(\\kappa_E/4\\)，其中 \\(\\kappa_E=(1-\\varepsilon)/\\varepsilon\\)","自适应优于所有并行策略：\\(0.30\\le N/\\kappa_E\\le0.40\\)（>2%）","二元探测器：\\(6\\mid N\\) 且 \\(-N\\ln r_\\kappa\\in[0.60,0.80]\\)","1% 错误时 \\(N=30,36\\) 增强 >10；记忆 \\(L_{\rm opt}=20\\) 时增强 7.60"],"read_depth":"全文","url":"https://arxiv.org/abs/2612.42337","pdf_url":"https://arxiv.org/pdf/2612.42337v1","doi":"","review":{"verdict":"接受","confidence":"中高","correctness":"把探测器效应的共同旋转与残余参数变化分离，并在高对比度下将全秩量子比特探测器的最优校准增强约化为独立退相位相位估计，这是全文核心；相干区增强正比于 \\(N\\)、噪声受限区趋近 \\(\\kappa_E/4\\) 的交叉，以及自适应相对所有并行策略的优势区间，由解析界与数值优化相互支持。二元探测器的有限 \\(N\\) 界、相关并行探针达到渐近界、六次使用的数值优势与记忆重置公式在文内一致。我读了定理、界、数值结果与讨论，未复核全部精确有理算术与优化细节。","weaknesses":"1. 纯理论研究，无实验；记忆理想，忽略制备、门、重置、末态测量错误和重置时间开销，可能高估实际优势。\n2. 单参数设定，除独立退相位外控制无噪声；多参数估计、控制误差和非马尔可夫噪声下的交叉未解决。\n3. 自适应优势仅在一个窄参数窗口内超过 2%，实验上需要足够长的相干时间与使用次数，现实器件能否进入该窗口尚未评估。\n4. 「简单旋转二元探测器」实现交叉的具体物理平台与读出方案未给，工程可行性不明。\n5. 未处理完整探测器层析；多参数 Fisher 矩阵的迹不能决定单个参数精度，高维探测器和重复使用多参数估计仍开放。\n6. 有限 \\(N\\) 的二元探测器结论依赖 \\(6\\mid N\\)，一般 \\(N\\) 与一般二元探测器的紧性需进一步刻画。","overclaim":"标题的「universal」应理解为所有全秩量子比特探测器在高对比度、独立退相位下的普适标度，而非对任意噪声、任意参数化或任意控制都成立。「lasting advantage」有条件：使用次数保持在对比度约三分之一，而非噪声固定时无限增加使用次数仍占优；「四分之一对比度」是噪声受限渐近上限。","citations":"应更完整地对照带噪声探测器的量子计量、自适应相位估计、Fisher 信息界、量子存储与退相位、探测器层析和读出校准实验；二分探测器与多参数估计的文献也需补充。与已有量子计量噪声界的关系应逐条说明。","questions":"1. 若噪声相关、非马尔可夫或控制含误差，相干区到噪声受限区的交叉是否仍普适？\n2. 在有限重置时间、制备/读出错误下，>2% 的自适应优势窗口是否还存在，最优 \\(L_{\\rm opt}\\) 如何修正？\n3. 如何在实验中估计 \\(\\kappa_E\\) 并选择 \\(N\\) 使其落在 \\(N\\sim\\kappa_E/3\\) 区域？\n4. 高维（qudit）探测器或二元但非对称噪声探测器能否得到类似紧界？\n5. 该框架能否处理多参数联合校准，其权衡边界与单参数结论相差多少？\n6. 旋转二元探测器的物理实现是什么，是否只需单比特旋转与重复测量？\n7. 自适应优势的 2% 阈值是数值还是解析，对噪声参数有多敏感？\n8. 若允许更一般的自适应策略（非分块、连续更新），优势能否扩大？","basis":"已读全文 txt（arXiv:2612.42337）：摘要、引言、全秩探测器与旋转分离、高对比度到相位估计的约化、普适交叉、二元探测器有限 \\(N\\) 界、自适应/并行比较、记忆退相位与重置、讨论与结论；未复核所有数值优化与精确有理算术。"}},{"id":"arxiv-2612.41880","no":6,"topics":["测控与噪声"],"source":"arXiv","venue":"arXiv","published":"2026-12-25","title":"Sharp Bounds for Binary Quantum Readout and the Nyquist--Planck Information-Capacity Hypothesis","title_zh":"二元量子读出的紧界与 Nyquist--Planck 信息容量假说","authors":["Fangzhou Jin"],"abstract":"Quantum nondemolition (QND) measurements read a fixed binary observable repeatedly or continuously. How much interaction is required? Here we bound readout by mean action (the centered coupling's integrated energy dispersion in units of $\\hbar$) plus stored apparatus action. Finite adaptive protocols with quantum memory yield at most 0.92986 nats per unit action, attained by one spin at 1.06\\% error. Under half-unit fresh-probe caps, current-prior calibration reads a fair bit optimally within two rounds (zero error at action 0.92435), whereas every-prior calibration makes the round count diverge as error vanishes. Over a short interval $\\delta$, matching a Gaussian current's information rate costs $O(\\delta)$ action, while reproducing both conditional increment laws costs $\\Theta(\\sqrt{\\delta})$. These bounds provide testable benchmarks for spin and resonator readout. Resolving the Nyquist--Planck hypothesis requires bounding all readouts of a fixed memoryless continuous device.","importance":3,"importance_reason":"用平均作用量加上装置存储作用量给出二元 QND 读出信息量上界，并刻画不同先验/校准策略下的轮数与作用量代价；把读出速度的信息论假设化为可检验界，对自旋/谐振器读出基准和连续测量建模有直接价值。","summary":"对二元 QND 读出，信息量受平均作用量与存储作用量约束；有限自适应协议最多 \\(0.92986\\) nat/单位作用量，单自旋在 1.06% 错误率达到。半单位新鲜探针上限下，当前先验校准两轮读到 1 bit，而每步先验校准轮数随误差消失而发散；短时 \\(O(\\delta)\\) 与 \\(\\Theta(\\sqrt{\\delta})\\) 的作用量代价不同。","problem":"QND 测量可重复或连续读取固定二元可观测量，但读出一个可靠比特需要多少相互作用？现有 Nyquist--Planck 假说（\\(C_{\rm port}\\le\\Omega\\)）需对所有无记忆连续装置证明，尚缺严格界和可检验基准。","method":"以中心耦合的积分能量弥散定义平均作用量，加上装置存储作用量；对有限自适应协议和量子记忆推导信息-作用量不等式；求解二元探测器在每步半单位新鲜探针上限下的最优两轮/任意轮策略；比较短时高斯电流的速率与完整条件增量律代价。","result":"有限自适应协议最多 \\(0.92986\\) nat/单位作用量，单自旋在 1.06% 错误率处达到；半单位上限下当前先验校准最优两轮、零错误作用量 \\(0.92435\\)，每步先验校准轮数随误差消失而对数发散；短时匹配高斯速率需 \\(O(\\delta)\\) 作用量，复现两条件增量律需 \\(\\Theta(\\sqrt{\\delta})\\)。无额外截止下有 \\(C_{\rm port}\\le c_b\\Omega\\)，全无记忆端口在 \\(\\Omega\tau_{\rm corr}\\le1/4\\) 下是否 \\(C_{\rm port}\\le\\Omega\\) 仍开放。","contribution":"给出二元 QND 读出的严格信息-作用量下界与紧界，区分当前先验与每步先验校准的轮数标度，并提出可测试的自旋/谐振器读出基准；对 Nyquist--Planck 假说给出条件性进展。","limitation":"理论工作，无实验；固定二元 QND 标签、有限维装置、自由局部随机性和理想测量；忽略探测器功、热与完整轨迹成本；自旋/谐振器检验仍需验证重置保真度、弛豫和 Eq. 66；所有无记忆连续端口的一般界仍开放。","key_numbers":["\\(0.92986\\) nat/单位作用量；单自旋 1.06% 错误达到","当前先验最优两轮：零错误作用量 \\(0.92435\\)","短时：\\(O(\\delta)\\) 匹配速率，\\(\\Theta(\\sqrt{\\delta})\\) 复现两条件增量律","无额外截止：\\(C_{\rm port}\\le c_b\\Omega\\)"],"read_depth":"全文","url":"https://arxiv.org/abs/2612.41880","pdf_url":"https://arxiv.org/pdf/2612.41880v1","doi":"","review":{"verdict":"接受","confidence":"中","correctness":"以中心耦合的积分能量弥散定义平均作用量，并加上装置存储作用量，构建二元 QND 读出的信息-作用量不等式；有限自适应协议的最优常数 0.92986、单自旋在 1.06% 错误处达到，以及半单位新鲜探针上限下的两轮/任意轮策略，由变分构造与上界相互配合。短时 \\(O(\\delta)\\) 与 \\(\\Theta(\\sqrt{\\delta})\\) 的区分，以及 \\(C_{\\rm port}\\le c_b\\Omega\\) 的条件界，在文内论证自洽。我读了定理、主要证明与讨论，未复算所有变分优化和附录。","weaknesses":"1. 纯理论，无实验；所谓可检验基准仍需验证重置保真度、弛豫和文中 Eq. 66，现实读出链能否满足理想假设未知。\n2. 假设固定二元 QND 标签、有限维装置、自由局部随机性和理想测量；忽略探测器做功、发热与完整轨迹成本，可能不适用于真实弱测量/连续读出。\n3. Nyquist--Planck 假说 \\(C_{\\rm port}\\le\\Omega\\) 对所有无记忆端口仍未证明，本文只给出条件界和部分情形；从 \\(c_b\\Omega\\) 到 \\(\\Omega\\) 的差距未解决。\n4. 仅二元读出，向一般 POVM、多能级或多参数探测器的推广未给。\n5. 「平均作用量」与「装置存储作用量」的操作定义和实验标定需进一步澄清；结果对作用量定义和初态选择的依赖应更明确。\n6. 短时高斯电流比较是特定模型，其他噪声/非高斯电流的标度是否相同未讨论。","overclaim":"标题含「Nyquist--Planck Information-Capacity Hypothesis」，但论文并未证明该假说，只给出条件性进展；「sharp bounds」限于所定义的二元 QND 读出、作用量与理想测量假设，不应理解为对任意量子读出或所有连续探测器的普适容量。\n「attained by one spin at 1.06% error」是模型内最优，不代表已有自旋读出实验已实现。","citations":"应补强与量子测量/读出、QND 探测、能量-时间与作用量界、Nyquist 采样/信息容量、探测器基线噪声、Landauer 热力学以及量子计量标准的文献联系；对「每单位作用量信息」与既有放大器噪声/标准量子极限的关系需给出更清楚对照。","questions":"1. 在 \\(\\Omega\\tau_{\\rm corr}\\le1/4\\) 的所有无记忆端口中，\\(C_{\\rm port}\\le\\Omega\\) 是否成立？若不成立，最小反例是什么？\n2. 有限维装置假设是否限制结论；无限维谐振器读出如何取极限？\n3. 「装置存储作用量」在实验上如何操作定义和测量，初态/校准如何影响？\n4. 0.92986 的上界是否可达于实际自旋读出，1.06% 错误率如何与真实保真度对应？\n5. 有限温度、探测器反作用和非理想测量会如何修改界？\n6. Eq. 66 的重置/弛豫条件需要怎样的器件参数才能验证？\n7. 二元结论能否推广到多能级或同时估计多个参数，代价是什么？\n8. 常数 \\(c_b\\) 的数值与最优性是什么，能否收紧到 1？\n9. 「当前先验校准」与「每步先验校准」的轮数差异在实验上如何区分，是否依赖校准数据量？","basis":"已读全文 txt（arXiv:2612.41880）：摘要、引言、作用量与协议定义、有限自适应协议上界、二元探测器最优策略、短时比较、条件性端口容量界、讨论与结论；未复算全部变分优化与附录。"}}]}</script>
+<script>
+(function () {
+  "use strict";
+  const DATA = JSON.parse(document.getElementById("report-data").textContent);
+  const META = DATA.meta || {};
+  const ARTICLES = Array.isArray(DATA.articles) ? DATA.articles : [];
+  const STORE_KEY = "ftqc-digest-v2";
+  const STATUS_LABEL = { inbox: "待读", reading: "在读", done: "已提炼" };
+  const IMP_LABEL = { 5: "必读", 4: "高", 3: "中", 2: "参考", 1: "低" };
+  const IMP_STYLE = {
+    5: ["#c62828", "#fdeaea"],
+    4: ["#1f4fd1", "#e9efff"],
+    3: ["#087a5b", "#e3f6ee"],
+    2: ["#9a5b00", "#fff3d6"],
+    1: ["#6b7280", "#f0f1f1"]
+  };
+  const PALETTE = [
+    ["#1f4fd1", "#e9efff"],
+    ["#c2410c", "#fff0e6"],
+    ["#087a5b", "#e3f6ee"],
+    ["#6d45c7", "#f0eaff"],
+    ["#9a5b00", "#fff3d6"],
+    ["#b3266e", "#fde8f2"],
+    ["#0e7490", "#e2f5f8"]
+  ];
+  const SOURCE_STYLE = {
+    "arXiv": ["#c2410c", "#fff0e6"],
+    "PRX": ["#1f4fd1", "#e9efff"],
+    "PRX Quantum": ["#6d45c7", "#f0eaff"]
+  };
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (v) => String(v == null ? "" : v)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch (e) { store = {}; }
+  const wf = (id) => store[id] || (store[id] = { status: "inbox", note: "" });
+  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { toast("浏览器阻止本地存储，修改仅在当前页有效"); } };
+  let toastTimer;
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1800); }
+  const dateOnly = (v) => String(v || "").slice(0, 10);
+
+  // topic palette, stable by first appearance
+  const allTopics = [];
+  ARTICLES.forEach(a => (a.topics || []).forEach(t => { if (!allTopics.includes(t)) allTopics.push(t); }));
+  const topicColor = {};
+  allTopics.forEach((t, i) => { topicColor[t] = PALETTE[i % PALETTE.length]; });
+  const sourceCounts = {};
+  ARTICLES.forEach(a => { sourceCounts[a.source] = (sourceCounts[a.source] || 0) + 1; });
+  const mustRead = ARTICLES.filter(a => a.importance >= 5).length;
+
+  $("#pageTitle").textContent = META.title || "文献速递";
+  $("#pageSubtitle").textContent = META.subtitle || "容错量子计算与超导量子计算机仿真";
+  $("#issueDate").textContent = META.issue_date || "—";
+  const reviewed = ARTICLES.filter(a => a.review).length;
+  $("#issueCounts").innerHTML = `${ARTICLES.length} 篇 · 必读 <b>${mustRead}</b> 篇${reviewed ? ` · AI 审稿 ${reviewed}` : ""}`;
+  $("#asOf").textContent = META.collection_window || ("数据截至 " + (META.as_of || "—"));
+  $("#generatedAt").textContent = META.generated_at || "—";
+  $("#scopeLink").href = META.scope_href || "../SCOPE.md";
+
+  const GROUP_STYLE = {
+    "arXiv": "#c2410c",
+    "PR 系列": "#1f4fd1",
+    "Nature 系列": "#087a5b",
+    "Quantum": "#6d45c7",
+    "Science Advances": "#b3266e",
+    "SciPost Physics": "#0e7490",
+    "AVS Quantum Science": "#7a4bb5",
+    "Quantum Science and Technology": "#9a5b00",
+    "Cryptology ePrint Archive": "#8a5200"
+  };
+  const journalRows = Array.isArray(META.journals) ? META.journals : [];
+  const totals = META.coverage_totals || {
+    raw: journalRows.reduce((n, r) => n + Number(r.raw || 0), 0),
+    deduped: journalRows.reduce((n, r) => n + Number(r.raw || 0), 0),
+    screened: journalRows.reduce((n, r) => n + Number(r.screened || 0), 0),
+    included: journalRows.reduce((n, r) => n + Number(r.included || 0), 0)
+  };
+  $("#coverage").innerHTML = `<details class="coverage">
+    <summary><span>检索覆盖</span><span class="nums">抓取 ${totals.raw} · 去重 ${totals.deduped} · 关键词初筛 ${totals.screened} · 收录 ${totals.included}</span></summary>
+    <div class="coverage-body">
+      <table class="coverage-table">
+        <thead><tr><th>来源 / 期刊</th><th>状态</th><th class="num">抓取</th><th class="num">关键词初筛</th><th class="num">收录</th></tr></thead>
+        <tbody>
+          ${journalRows.map(r => {
+            const color = GROUP_STYLE[r.label] || GROUP_STYLE[r.group] || "#303030";
+            const st = r.status || "ok";
+            const stLabel = st === "ok" ? "正常" : st === "partial" ? "部分" : "失败";
+            const stCell = `<td><span class="st st-${st}">${stLabel}</span></td>`;
+            if (r.kind === "group") {
+              return `<tr class="group"><td>${esc(r.label)}</td>${stCell}<td class="num">${r.raw}</td><td class="num">${r.screened}</td><td class="num">${r.included}</td></tr>`;
+            }
+            return `<tr class="${r.kind === "journal" ? "sub" : "single"}"><td><span class="coverage-source"><span class="source-dot" style="--sc:${color}"></span>${esc(r.label)}</span></td>${stCell}<td class="num">${r.raw}</td><td class="num">${r.screened}</td><td class="num"><b>${r.included}</b></td></tr>`;
+          }).join("")}
+          <tr class="total"><td>合计（去重后）</td><td>—</td><td class="num">${totals.deduped}</td><td class="num">${totals.screened}</td><td class="num">${totals.included}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>`;
+
+  // keyword bar
+  const state = { topic: "all" };
+  function countTopic(t) { return ARTICLES.filter(a => (a.topics || []).includes(t)).length; }
+  function renderKeywordBar() {
+    const items = [`<button class="kbtn kbtn-all" data-topic="all" aria-pressed="${state.topic === "all"}">全部<span class="c">${ARTICLES.length}</span></button>`];
+    allTopics.forEach(t => {
+      const [c, bg] = topicColor[t];
+      items.push(`<button class="kbtn" data-topic="${esc(t)}" aria-pressed="${state.topic === t}" style="--tc:${c};--tbg:${bg}">${esc(t)}<span class="c">${countTopic(t)}</span></button>`);
+    });
+    $("#keywordBar").innerHTML = items.join("");
+  }
+  renderKeywordBar();
+
+  function impColor(v) { return IMP_STYLE[v] || IMP_STYLE[1]; }
+  function sourcePill(source) {
+    const [c, bg] = SOURCE_STYLE[source] || ["#4b514c", "#f0f1f1"];
+    return `<span class="source-pill" style="--sc:${c};--sbg:${bg}">${esc(source)}</span>`;
+  }
+  function topicChips(a) {
+    return (a.topics || []).map(t => {
+      const [c, bg] = topicColor[t] || ["#4b514c", "#f0f1f1"];
+      return `<span class="topic" style="--tc:${c};--tbg:${bg}">${esc(t)}</span>`;
+    }).join("");
+  }
+
+
+  function reviewPoints(text) {
+    let t = String(text || "").trim();
+    if (!t) return ["（未提供）"];
+    let parts = t.split(/(?=（\d+）)|(?=\(\d+\)\s)/).map(s => s.trim()).filter(Boolean);
+    if (parts.length === 1) {
+      parts = t.split(/\n+/).map(s => s.trim()).filter(Boolean);
+    }
+    if (parts.length === 1 && /[；;]/.test(t) && t.length > 120) {
+      parts = t.split(/[；;]/).map(s => s.trim()).filter(Boolean);
+    }
+    if (parts.length === 1) {
+      const sentences = t.match(/[^。！？]+[。！？]?/g) || [t];
+      if (sentences.length > 1) parts = sentences.map(s => s.trim()).filter(Boolean);
+    }
+    const expanded = [];
+    for (const part of parts) {
+      if (part.length > 420 && /[；;]/.test(part)) {
+        expanded.push(...part.split(/[；;]/).map(s => s.trim()).filter(Boolean));
+      } else {
+        expanded.push(part);
+      }
+    }
+    return expanded.map(s => s.replace(/^[（(]?\d+[）)]?\s*/, "").trim()).filter(Boolean);
+  }
+  function reviewList(text) {
+    return `<ul>${reviewPoints(text).map(p => `<li>${esc(p)}</li>`).join("")}</ul>`;
+  }
+  function reviewHTML(a) {
+    const r = a.review;
+    if (!r) return "";
+    return `<details class="review">
+      <summary>AI 审稿</summary>
+      <div class="review-body">
+        <div class="review-block"><h3>核心主张是否成立</h3>${reviewList(r.correctness)}</div>
+        <div class="review-block"><h3>主要缺陷</h3>${reviewList(r.weaknesses)}</div>
+        <div class="review-block"><h3>是否夸大</h3>${reviewList(r.overclaim)}</div>
+        <div class="review-block"><h3>需要核对的引用 / 实验</h3>${reviewList(r.citations)}</div>
+        <div class="review-block"><h3>要作者回答的问题</h3>${reviewList(r.questions)}</div>
+        <p class="review-meta">${esc(r.basis)} · AI 生成的批判性审稿，不是同行评审；结论以原文为准。</p>
+      </div>
+    </details>`;
+  }
+
+  function entryHTML(a) {
+    const w = wf(a.id);
+    const [ic, ib] = impColor(a.importance);
+    const opts = Object.entries(STATUS_LABEL).map(([k, v]) => `<option value="${k}"${w.status === k ? " selected" : ""}>${v}</option>`).join("");
+    return `<article class="entry" id="p-${String(a.no).padStart(2, "0")}" data-id="${esc(a.id)}" style="--imp:${ic};--imp-bg:${ib}">
+      <aside class="rail">
+        <div class="no">${String(a.no).padStart(2, "0")}</div>
+        <span class="imp-badge" title="${esc(a.importance_reason || "")}" aria-label="重要性 ${a.importance} / 5，${IMP_LABEL[a.importance]}"><span>${a.importance}</span><span class="den">/5</span></span>
+        <span class="imp-label">${esc(IMP_LABEL[a.importance] || "")}</span>
+      </aside>
+      <div class="entry-body">
+        <div class="entry-meta">
+          ${sourcePill(a.source)}<span class="sep">·</span><time datetime="${esc(dateOnly(a.published))}">${esc(dateOnly(a.published))}</time><span class="sep">·</span><span>${esc(a.venue || "")}</span>
+        </div>
+        <h2><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a></h2>
+        <p class="title-zh">${esc(a.title_zh)}</p>
+        <p class="authors">${esc((a.authors || []).join(" · "))}</p>
+        <div class="topics">${topicChips(a)}</div>
+        <p class="imp-reason"><b>重要性 ${a.importance}/5 · ${esc(IMP_LABEL[a.importance] || "")}</b> · ${esc(a.importance_reason || "")}</p>
+        <p class="summary"><b>结论</b>${esc(a.summary)}</p>
+        <div class="analysis">
+          <div><h3>问题</h3><p>${esc(a.problem)}</p></div>
+          <div><h3>方法</h3><p>${esc(a.method)}</p></div>
+          <div><h3>结果</h3><p>${esc(a.result)}</p></div>
+          <div><h3>关键贡献</h3><p>${esc(a.contribution)}</p></div>
+          <div class="wide"><h3>局限 / 待核验</h3><p>${esc(a.limitation)}</p></div>
+        </div>
+        <div class="keynums"><span class="label">关键数字</span>${(a.key_numbers || []).map(k => `<span class="kn">${esc(k)}</span>`).join("")}</div>
+        <div class="entry-foot">
+          <div class="entry-actions">
+            <select class="status-select" data-status="${esc(a.id)}" aria-label="阅读状态">${opts}</select>
+            <button class="textbtn" type="button" data-note-toggle="${esc(a.id)}">${w.note ? "编辑笔记" : "笔记"}</button>
+            <a class="link" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+            ${a.pdf_url ? `<a class="link" href="${esc(a.pdf_url)}" target="_blank" rel="noopener noreferrer">PDF</a>` : ""}
+            ${a.doi ? `<a class="link" href="https://doi.org/${esc(a.doi)}" target="_blank" rel="noopener noreferrer">DOI</a>` : ""}
+          </div>
+        </div>
+        <details class="abstract"><summary>摘要原文</summary>
+          <div class="abstract-block"><div class="abstract-lang">English</div><p>${esc(a.abstract || "摘要待补。")}</p></div>
+          ${a.abstract_zh ? `<div class="abstract-block"><div class="abstract-lang">中文翻译</div><p>${esc(a.abstract_zh)}</p></div>` : ""}
+        </details>
+        ${reviewHTML(a)}
+        <div class="note-wrap" data-note-wrap="${esc(a.id)}"${w.note ? "" : " hidden"}>
+          <textarea class="note-area" data-note="${esc(a.id)}" placeholder="记录：值得记下的方法、需要核对的数字、与你当前工作的连接…">${esc(w.note)}</textarea>
+          <div class="note-meta"><span data-save-status="${esc(a.id)}">${w.note ? "已从本机恢复" : "自动保存在本机"}</span><button class="textbtn" type="button" data-export-one="${esc(a.id)}">导出此条</button></div>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function renderTOC() {
+    const list = ARTICLES.slice().sort((a, b) => a.no - b.no);
+    $("#tocList").innerHTML = list.map(a => `<li><a href="#p-${String(a.no).padStart(2, "0")}" data-toc-link><span class="toc-no">${String(a.no).padStart(2, "0")}</span><span>${esc(a.title_zh || a.title)}</span></a></li>`).join("");
+  }
+  function closeTOC() {
+    $("#tocPanel").hidden = true;
+    $("#tocToggle").setAttribute("aria-expanded", "false");
+  }
+
+  function typesetMath() {
+    if (!window.MathJax || !MathJax.typesetPromise) return;
+    const run = () => MathJax.typesetPromise([$("#entries")]).catch(err => console.warn("MathJax:", err));
+    if (MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(run);
+    else run();
+  }
+
+  function render() {
+    const list = ARTICLES.filter(a => state.topic === "all" || (a.topics || []).includes(state.topic)).sort((a, b) => a.no - b.no);
+    $("#entries").innerHTML = list.map(entryHTML).join("");
+    $("#emptyState").innerHTML = ARTICLES.length
+      ? `<b>这个关键词下暂无条目</b>点“全部”回到完整列表。`
+      : `<b>本轮无新增论文</b>数据时间范围内没有新增条目。`;
+    $("#emptyState").classList.toggle("show", list.length === 0);
+    $("#listSummary").innerHTML = `显示 <b>${list.length}</b> / ${ARTICLES.length} 篇`;
+    $$(".kbtn").forEach(b => b.setAttribute("aria-pressed", String(state.topic === b.dataset.topic)));
+    typesetMath();
+  }
+
+  $("#keywordBar").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-topic]");
+    if (!btn) return;
+    state.topic = btn.dataset.topic;
+    render();
+  });
+
+  $("#entries").addEventListener("click", (e) => {
+    const toggle = e.target.closest("[data-note-toggle]");
+    if (toggle) {
+      const wrap = document.querySelector(`[data-note-wrap="${CSS.escape(toggle.dataset.noteToggle)}"]`);
+      if (wrap) { wrap.hidden = !wrap.hidden; if (!wrap.hidden) wrap.querySelector("textarea")?.focus(); }
+      return;
+    }
+    const one = e.target.closest("[data-export-one]");
+    if (one) {
+      const a = ARTICLES.find(x => x.id === one.dataset.exportOne);
+      download(`note-${a.no}-${a.id}.json`, { article: { id: a.id, title: a.title, url: a.url }, workflow: wf(a.id) });
+      toast("已导出此条");
+    }
+  });
+
+  $("#entries").addEventListener("change", (e) => {
+    const sel = e.target.closest("[data-status]");
+    if (!sel) return;
+    const w = wf(sel.dataset.status); w.status = sel.value; save();
+    toast("状态已保存：" + STATUS_LABEL[w.status]);
+  });
+  let noteTimer;
+  $("#entries").addEventListener("input", (e) => {
+    const ta = e.target.closest("[data-note]");
+    if (!ta) return;
+    const w = wf(ta.dataset.note); w.note = ta.value;
+    const label = document.querySelector(`[data-save-status="${CSS.escape(ta.dataset.note)}"]`);
+    if (label) label.textContent = "正在保存…";
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => {
+      save();
+      if (label) label.textContent = "已保存 · " + new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+    }, 300);
+  });
+
+  function download(filename, payload) {
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  }
+  $("#exportBtn").addEventListener("click", () => {
+    download(`reading-notes-${META.issue_date || "digest"}.json`, {
+      exported_at: new Date().toISOString(), issue: META.issue_date,
+      articles: ARTICLES.map(a => ({ id: a.id, no: a.no, title: a.title, topics: a.topics, url: a.url, ...wf(a.id) }))
+    });
+    toast("已导出全部笔记与公式修改");
+  });
+  $("#printBtn").addEventListener("click", () => window.print());
+
+  document.addEventListener("toggle", (e) => {
+    if (e.target.matches && e.target.matches("details.abstract, details.review")) typesetMath();
+  }, true);
+
+  const TOC_POS_KEY = "qc-toc-pos-v1";
+  const tocDesktop = window.matchMedia("(hover: hover) and (pointer: fine)");
+  let tocDrag = null;
+  let tocMoved = false;
+  let suppressTocClick = false;
+  function isDesktopToc() { return tocDesktop.matches; }
+  function setTocPosition(left, top) {
+    if (isDesktopToc()) return;
+    const box = $("#toc");
+    const maxLeft = Math.max(0, window.innerWidth - box.offsetWidth);
+    const maxTop = Math.max(56, window.innerHeight - box.offsetHeight - 8);
+    const x = Math.max(0, Math.min(maxLeft, Math.round(left)));
+    const y = Math.max(56, Math.min(maxTop, Math.round(top)));
+    box.style.left = x + "px";
+    box.style.top = y + "px";
+    box.style.bottom = "auto";
+    box.classList.toggle("right", x > window.innerWidth / 2);
+    return { left: x, top: y };
+  }
+  function saveTocPosition() {
+    if (!isDesktopToc()) {
+      const box = $("#toc");
+      const r = box.getBoundingClientRect();
+      try { localStorage.setItem(TOC_POS_KEY, JSON.stringify({ left: r.left, top: r.top })); } catch (e) {}
+    }
+  }
+  function snapToc() {
+    const box = $("#toc");
+    const r = box.getBoundingClientRect();
+    const left = (r.left + r.width / 2 < window.innerWidth / 2)
+      ? 0
+      : Math.max(0, window.innerWidth - r.width);
+    const pos = setTocPosition(left, r.top);
+    if (pos) { try { localStorage.setItem(TOC_POS_KEY, JSON.stringify(pos)); } catch (e) {} }
+  }
+  function restoreTocPosition() {
+    if (isDesktopToc()) return;
+    try {
+      const raw = localStorage.getItem(TOC_POS_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (typeof p.left === "number" && typeof p.top === "number") setTocPosition(p.left, p.top);
+      }
+    } catch (e) {}
+  }
+  function collapseDesktopToc() {
+    const box = $("#toc");
+    box.classList.add("collapsed");
+    document.body.classList.remove("toc-open");
+    $("#tocPanel").hidden = true;
+    $("#tocToggle").setAttribute("aria-expanded", "false");
+  }
+  function openDesktopToc() {
+    const box = $("#toc");
+    box.classList.remove("collapsed");
+    document.body.classList.add("toc-open");
+    $("#tocPanel").hidden = false;
+    $("#tocToggle").setAttribute("aria-expanded", "true");
+  }
+  function applyTocMode() {
+    const box = $("#toc");
+    if (isDesktopToc()) {
+      box.style.left = "";
+      box.style.top = "";
+      box.style.bottom = "";
+      $("#tocClose").textContent = "收起";
+      openDesktopToc();
+    } else {
+      document.body.classList.remove("toc-open");
+      box.classList.remove("collapsed");
+      $("#tocClose").textContent = "×";
+      closeTOC();
+      restoreTocPosition();
+    }
+  }
+  tocDesktop.addEventListener("change", applyTocMode);
+  $("#tocToggle").addEventListener("pointerdown", (e) => {
+    if (isDesktopToc()) return;
+    const box = $("#toc");
+    const r = box.getBoundingClientRect();
+    tocDrag = { x: e.clientX, y: e.clientY, left: r.left, top: r.top };
+    tocMoved = false;
+    try { $("#tocToggle").setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  });
+  $("#tocToggle").addEventListener("pointermove", (e) => {
+    if (!tocDrag) return;
+    const dx = e.clientX - tocDrag.x;
+    const dy = e.clientY - tocDrag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 5) tocMoved = true;
+    setTocPosition(tocDrag.left + dx, tocDrag.top + dy);
+  });
+  $("#tocToggle").addEventListener("pointerup", () => {
+    if (!tocDrag) return;
+    if (tocMoved) {
+      suppressTocClick = true;
+      snapToc();
+      setTimeout(() => { suppressTocClick = false; }, 150);
+    }
+    tocDrag = null;
+  });
+  $("#tocToggle").addEventListener("click", () => {
+    if (suppressTocClick) return;
+    if (isDesktopToc()) {
+      if ($("#toc").classList.contains("collapsed")) openDesktopToc();
+      else collapseDesktopToc();
+      return;
+    }
+    if ($("#tocPanel").hidden) {
+      $("#tocPanel").hidden = false;
+      $("#tocToggle").setAttribute("aria-expanded", "true");
+    } else {
+      closeTOC();
+    }
+  });
+  $("#tocClose").addEventListener("click", () => {
+    if (isDesktopToc()) collapseDesktopToc(); else closeTOC();
+  });
+  $("#tocPanel").addEventListener("click", (e) => {
+    if (e.target.closest("[data-toc-link]") && !isDesktopToc()) closeTOC();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (isDesktopToc()) collapseDesktopToc(); else closeTOC();
+    }
+  });
+  window.addEventListener("resize", () => {
+    if (isDesktopToc()) return;
+    const box = $("#toc");
+    const r = box.getBoundingClientRect();
+    setTocPosition(r.left, r.top);
+  });
+  applyTocMode();
+
+  renderTOC();
+  render();
+})();
+</script>
+</body>
+</html>
